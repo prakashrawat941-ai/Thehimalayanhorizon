@@ -623,3 +623,7 @@ The popup still opens only after `request_cab_ride_idempotent` returns a booking
 - **Pre-existing, fixed for the new cabin only:** `h()` in `web/lib/cab/ui.js` assigns `style` objects with `Object.assign`, which ignores CSS custom properties. The old schematic seat grid's `--cabin-tracks` and `--cabin-columns` were never applied. The new cabin sets its variable with `style.setProperty`. Other callers that pass `--*` in `style` are unchanged.
 - **Hindi:** new labels use the existing `L(en, hi)` helper. Hindi wording should be reviewed by a native speaker.
 - **Popup checkmark:** in the harness screenshots the receipt popup's check mark looked empty. The popup's `cele-mark` styling and animation were not changed in this work. Check it on a real device.
+
+## Open-source foundation and protected Design Lab
+
+Continue the existing feature/thh-open-source-foundation branch off codex/management-dashboards-integration. Read [the integration plan](INTEGRATION-PLAN.md), [component registry](COMPONENT-REGISTRY.md), [dependency audit](DEPENDENCY-AUDIT.md) and [test report](TEST-REPORT.md). The staging-only /design-lab path requires Founder AAL2. The demo fixtures are local and the employee validation action writes no records. Keep shared foundation components under web/components/foundation when promoting approved examples to live routes. Actual roles, private data, booking capacity and approvals continue to come from existing server loaders and Supabase transactions.

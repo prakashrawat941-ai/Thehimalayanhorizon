@@ -7,6 +7,11 @@ const commit = (process.env.COMMIT_REF || '').slice(0, 7);
 const stagingPreview = process.env.VERCEL_ENV === 'preview'
   || ['deploy-preview', 'branch-deploy'].includes(process.env.CONTEXT);
 
+const foundationBranch = (process.env.VERCEL_GIT_COMMIT_REF || process.env.BRANCH) === 'feature/thh-open-source-foundation';
+if (foundationBranch && !stagingPreview) {
+  throw new Error('The foundation branch requires a staging preview environment.');
+}
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -22,6 +27,7 @@ const nextConfig = {
   },
   async headers() {
     return [
+      { source: '/design-lab', headers: [{ key: 'Cache-Control', value: 'private, no-store' }, { key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
       { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' }, { key: 'Service-Worker-Allowed', value: '/' }] },
       { source: '/(.*)', headers: [
         { key: 'X-Content-Type-Options', value: 'nosniff' },

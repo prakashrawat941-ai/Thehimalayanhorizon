@@ -5,3 +5,7 @@ public/sw.js
 *.tsbuildinfo
 .env*.local
 .netlify
+
+playwright-report/
+test-results/
+playwright/.auth/

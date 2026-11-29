@@ -28,3 +28,7 @@ Base: codex/management-dashboards-integration, 19 commits ahead and 0 behind mai
 8. Open draft PR against verified integration baseline and deploy only after verifying Vercel preview environment points exclusively to staging. Founder approval required before main merge or production changes.
 ## Status
 Branch created. Manifest and layout inspected. No dependencies installed, no runtime tests executed, no deployment verified. Cloud coding runner required for package installation and tests. Do not fabricate lockfiles or preview links.
+
+## Foundation implementation
+
+The dependency manifest and npm lockfile live in web/. [Dependency audit](DEPENDENCY-AUDIT.md) records the resolved versions and licenses. [Component registry](COMPONENT-REGISTRY.md) maps each library to the source and implementation. [Integration plan](INTEGRATION-PLAN.md) records staging controls and the remaining work for the live routes. [Test report](TEST-REPORT.md) records verification evidence.

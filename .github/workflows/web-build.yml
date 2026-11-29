@@ -9,6 +9,9 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      VERCEL_ENV: preview
+      THH_DESIGN_LAB: '1'
     defaults:
       run:
         working-directory: web
@@ -17,9 +20,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
       - run: npm run build
-      - name: Smoke test pages (reads live public data only)
+      - name: Smoke test pages (reads staging public data only)
         run: |
           npx next start -p 3000 &
           for i in $(seq 1 30); do curl -s -o /dev/null http://localhost:3000/ && break; sleep 1; done
@@ -43,3 +46,9 @@ jobs:
             loc=$(curl -s -o /dev/null -w "%{redirect_url}" "http://localhost:3000$p")
             echo "$p -> $loc"; echo "$loc" | grep -q "/login?next=" || exit 1
           done
+      - name: Install browser
+        run: npx playwright install --with-deps chromium
+      - name: Playwright staging regression
+        run: npx playwright test
+      - name: Dependency vulnerability audit
+        run: npm audit --audit-level=moderate
