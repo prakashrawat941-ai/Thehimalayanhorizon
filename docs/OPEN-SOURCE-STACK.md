@@ -32,3 +32,5 @@ Branch created. Manifest and layout inspected. No dependencies installed, no run
 ## Foundation implementation
 
 The dependency manifest and npm lockfile live in web/. [Dependency audit](DEPENDENCY-AUDIT.md) records the resolved versions and licenses. [Component registry](COMPONENT-REGISTRY.md) maps each library to the source and implementation. [Integration plan](INTEGRATION-PLAN.md) records staging controls and the remaining work for the live routes. [Test report](TEST-REPORT.md) records verification evidence.
+
+The follow-up verification includes the [quality report](QUALITY-REPORT.md) and [security audit](SECURITY-AUDIT.md). These record the existing draft preview, build and test evidence, staging safeguards and remaining acceptance gates.

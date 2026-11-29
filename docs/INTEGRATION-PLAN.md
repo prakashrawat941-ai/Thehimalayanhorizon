@@ -13,3 +13,7 @@ The target is feature/thh-open-source-foundation and the PR base is codex/manage
 | Testing and security | Desktop/mobile CI, axe, dependency audit, private offline fallback | Run signed-in staging suites with disposable fixture accounts and apply staging evidence to the release decision |
 
 Keep the existing public and management visual systems. Integrate approved components through the normal route entry points as dedicated, testable changes. Do not add another Supabase client or copy booking RPC behavior into component state.
+
+## Reconciliation checkpoint
+
+PR #43 stays on the authorized integration baseline. The newer unified line already includes CI, tests, reusable UI and privacy changes, and PR #42 carries the canonical approvals engine. Review those changes together before integrating PR #43 into that line. Prioritize role-based staging acceptance, last-seat and last-room contention, and authenticated PWA cache isolation before adding more live integrations.

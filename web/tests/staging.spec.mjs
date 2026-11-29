@@ -44,6 +44,11 @@ test('offline content has no serious accessibility violations', async ({ page })
   expect(report.violations.filter(({ impact }) => impact === 'serious' || impact === 'critical')).toEqual([]);
 });
 
+test('Trip Planner gives the current location button an accessible name', async ({ page }) => {
+  await page.goto('/plan');
+  await expect(page.locator('.psearch-loc').first()).toHaveAccessibleName(/\S/);
+});
+
 test.describe('Founder Design Lab', () => {
   test.skip(!process.env.THH_FOUNDER_STORAGE_STATE, 'Requires a verified staging Founder AAL2 session.');
   test.use({ storageState: process.env.THH_FOUNDER_STORAGE_STATE });

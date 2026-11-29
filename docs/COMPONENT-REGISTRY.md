@@ -16,3 +16,5 @@
 | [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) | npm with client-only lazy chunk | Sample destination markers without third-party tiles |
 
 Reusable interactive components live in web/components/foundation. The page, mock fixtures, form and sample booking state live in web/app/design-lab. Existing live routes and RPCs own their current authorization, data loading, transactions and validation. See [resolved versions and licenses](DEPENDENCY-AUDIT.md).
+
+The live management decision handler in `web/app/management/dashboard-actions.js` uses `web/lib/foundation/management-decision.mjs` for input validation. Existing role checks, allowed transitions and the Supabase RPC control the action.

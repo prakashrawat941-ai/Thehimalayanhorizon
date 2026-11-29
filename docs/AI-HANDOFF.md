@@ -627,3 +627,9 @@ The popup still opens only after `request_cab_ride_idempotent` returns a booking
 ## Open-source foundation and protected Design Lab
 
 Continue the existing feature/thh-open-source-foundation branch off codex/management-dashboards-integration. Read [the integration plan](INTEGRATION-PLAN.md), [component registry](COMPONENT-REGISTRY.md), [dependency audit](DEPENDENCY-AUDIT.md) and [test report](TEST-REPORT.md). The staging-only /design-lab path requires Founder AAL2. The demo fixtures are local and the employee validation action writes no records. Keep shared foundation components under web/components/foundation when promoting approved examples to live routes. Actual roles, private data, booking capacity and approvals continue to come from existing server loaders and Supabase transactions.
+
+### Open-source foundation follow-up
+
+Draft PR #43 targets `codex/management-dashboards-integration` at `d6fc026a03df84b624ec2fdb5616769a250bc249`. The unified baseline and company-management work already carry overlapping CI, UI, privacy and approval changes under PRs #29–#31 and #39–#42. Maintain the authorized base for this PR. Reconcile the overlapping changes on the unified integration line before release.
+
+The foundation now uses Zod in the existing management decision server action. Keep the same validation behavior when moving to the canonical approval engine in PR #42. The accessible current-location fix already exists on the unified baseline. Do not add another copy during reconciliation. See [quality](QUALITY-REPORT.md), [security](SECURITY-AUDIT.md) and [regression evidence](TEST-REPORT.md).
