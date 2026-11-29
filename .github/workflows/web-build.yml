@@ -9,17 +9,34 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      VERCEL_ENV: preview
+      THH_DESIGN_LAB: '1'
     defaults:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          node-version: 22
-      - run: npm install --no-audit --no-fund
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan pull request commits for secrets
+        if: github.event_name == 'pull_request'
+        working-directory: ${{ github.workspace }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.24.3 \
+            git /repo --log-opts="${BASE_SHA}..${HEAD_SHA}" --redact=100 --no-banner
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Trip Planner and management unit tests
+        run: node --test ../tests/web/*.mjs
       - run: npm run build
-      - name: Smoke test pages (reads live public data only)
+      - name: Smoke test pages (reads staging public data only)
         run: |
           npx next start -p 3000 &
           for i in $(seq 1 30); do curl -s -o /dev/null http://localhost:3000/ && break; sleep 1; done
@@ -43,3 +60,9 @@ jobs:
             loc=$(curl -s -o /dev/null -w "%{redirect_url}" "http://localhost:3000$p")
             echo "$p -> $loc"; echo "$loc" | grep -q "/login?next=" || exit 1
           done
+      - name: Install browser
+        run: npx playwright install --with-deps chromium
+      - name: Playwright staging regression
+        run: npx playwright test
+      - name: Dependency vulnerability audit
+        run: npm audit --audit-level=low

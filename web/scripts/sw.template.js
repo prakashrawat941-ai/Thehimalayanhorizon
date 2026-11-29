@@ -2,7 +2,8 @@
 // Pages: network first, cached copy when offline. Static assets: cache first.
 // Supabase and other APIs are never cached.
 const VERSION = '__VERSION__';
-const OFFLINE_URL = '/offline';
+const OFFLINE_URL = '/offline-fallback.html';
+const PRIVATE = /^\/(account|cab|drive|admin|partner|trips|login|t|founder|ceo|co-founder|employee|management|design-lab)(\/|$)/;
 const PRECACHE = [OFFLINE_URL, '/manifest.webmanifest', '/icons/signature-icon-192.png', '/img/brand/mark.png'];
 
 self.addEventListener('install', (e) => {
@@ -23,7 +24,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) {
     // Google Fonts: cache first. Everything else from other sites: straight to network.
-    if (/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
+    if (['fonts.googleapis.com', 'fonts.gstatic.com'].includes(url.hostname)) {
       e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
         const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); return res;
       })));
@@ -44,8 +45,8 @@ self.addEventListener('fetch', (e) => {
   // Pages: network first so updates show at once; saved copy when offline.
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then((res) => {
-      if (res.ok && !/^\/(account|cab|drive|admin|partner|trips|login|t)(\/|$)/.test(url.pathname)) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
+      if (res.ok && !res.redirected && !PRIVATE.test(url.pathname) && !/private|no-store/i.test(res.headers.get('Cache-Control') || '')) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
       return res;
-    }).catch(() => caches.match(req).then((hit) => hit || caches.match(OFFLINE_URL))));
+    }).catch(() => caches.match(PRIVATE.test(url.pathname) ? OFFLINE_URL : req).then((hit) => hit || caches.match(OFFLINE_URL))));
   }
 });
