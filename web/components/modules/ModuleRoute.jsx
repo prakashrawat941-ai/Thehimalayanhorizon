@@ -126,6 +126,7 @@ export async function ModuleRoute({ role, moduleKey }) {
   ]);
   return <>
     {moduleKey==='workforce' && process.env.THG_HOLIDAY_CALENDAR==='enabled' && <a className="btn btn-ghost" href="/management/holidays">{lang==='hi'?'कंपनी अवकाश कैलेंडर':'Company holiday calendar'}</a>}
+    {moduleKey==='workforce' && process.env.THG_DUTY_ROSTER==='enabled' && <a className="btn btn-ghost" href="/management/schedule">{lang==='hi'?'कर्मचारी ड्यूटी रोस्टर':'Employee duty roster'}</a>}
     {directory && <WorkforceDirectory directory={directory} role={role} lang={lang}/>}
     {officeDirectory && <VillageOfficeDirectory directory={officeDirectory} role={role} lang={lang}/>}
     {activitySummary && <ActivitySummary summary={activitySummary} lang={lang}/>}
