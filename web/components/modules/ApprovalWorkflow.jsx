@@ -7,7 +7,7 @@ import {
   actOnApproval, applyApproval, approvalOverview, getApproval, resubmitApproval, submitApproval,
 } from '@/app/(management)/management/approval-actions';
 import {
-  engineMessage, formatPaise, needsFounder, pick, requestActions, RISKS, ROLE_NAME, rupeesToPaise, STATUS_LABEL,
+  engineMessage, formatPaise, isGenericApprovalCategory, needsFounder, pick, requestActions, RISKS, ROLE_NAME, rupeesToPaise, STATUS_LABEL,
   toTimeline,
 } from '@/lib/management/approval-requests.mjs';
 
@@ -161,7 +161,7 @@ export function NewRequestDialog({ open, onClose, role, policies = [], lang, onC
         <Field label={L('Category', 'श्रेणी')} required error={err('category')}>
           <Select value={form.category} onChange={(e) => set({ category: e.target.value })}>
             <option value="">{L('Choose a category', 'श्रेणी चुनें')}</option>
-            {policies.map((p) => <option key={p.category} value={p.category}>{lang === 'hi' && p.labelHi ? p.labelHi : p.label}{p.requiresFounder ? L(' · Founder approval', ' · संस्थापक मंज़ूरी') : ''}</option>)}
+            {policies.filter(p=>isGenericApprovalCategory(p.category)).map((p) => <option key={p.category} value={p.category}>{lang === 'hi' && p.labelHi ? p.labelHi : p.label}{p.requiresFounder ? L(' · Founder approval', ' · संस्थापक मंज़ूरी') : ''}</option>)}
           </Select>
         </Field>
         <Field label={L('Title', 'शीर्षक')} required hint={L('5 to 160 characters', '5 से 160 अक्षर')} error={err('title')}>
@@ -359,7 +359,11 @@ export function ApprovalDetailDialog({ role, id, lang, onClose, onChanged }) {
         </> : null}
         {r.executionResult ? <p className="ui-inline-note" role="note"><UiIcon name="circle-check" size={14} /> {r.executionResult.officePublicId
           ? `${L('Office created', 'कार्यालय बना')}: ${r.executionResult.officePublicId}`
-          : (r.executionResult.note || L('Applied', 'लागू हुआ'))}</p> : null}
+          : r.executionResult.digitalIdIssued===true
+            ? L('Digital ID issuance recorded. Verify current validity in the Digital ID panel.', 'डिजिटल आईडी जारी हुई। वर्तमान वैधता डिजिटल आईडी पैनल में जाँचें।')
+            : r.executionResult.recorded===true
+              ? L('Decision recorded only — no external change or payment executed.', 'केवल निर्णय दर्ज हुआ — बाहरी बदलाव या भुगतान नहीं हुआ।')
+              : L('Execution result recorded; verify the affected module.', 'क्रियान्वयन परिणाम दर्ज हुआ; संबंधित मॉड्यूल सत्यापित करें।')}</p> : null}
         {r.executionError ? <p className="ui-error" role="alert">{L('Last apply failed', 'पिछली बार लागू करना विफल')}: {r.executionError}</p> : null}
         <h3 className="ui-subhead">{L('History', 'इतिहास')}</h3>
         <ApprovalTimeline history={toTimeline(r.history, lang)} labels={{ none: L('No history yet', 'अभी कोई इतिहास नहीं') }} />
