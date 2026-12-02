@@ -6,12 +6,13 @@ import { requireUser } from '@/lib/account';
 vi.mock('@/lib/account', () => ({ requireUser: vi.fn() }));
 vi.mock('next/navigation', () => ({ notFound: () => { throw new Error('NOT_FOUND'); } }));
 
-function fixture({ role = 'founder', aal = 'aal2', directoryError = null, mfaError = null } = {}) {
+function fixture({ role = 'founder', aal = 'aal2', directoryError = null, mfaError = null, identity = role ? { role, access_status: 'active', employment_status: 'active' } : null, identityError = null } = {}) {
   const query = { select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), maybeSingle: vi.fn().mockResolvedValue({ data: role ? { role } : null, error: directoryError }) };
+  const identityQuery = { select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), maybeSingle: vi.fn().mockResolvedValue({ data: identity, error: identityError }) };
   const mfa = vi.fn().mockResolvedValue({ data: { currentLevel: aal }, error: mfaError });
-  const ctx = { user: { id: 'test-user' }, db: { from: vi.fn().mockReturnValue(query), auth: { mfa: { getAuthenticatorAssuranceLevel: mfa } } } };
+  const ctx = { user: { id: 'test-user' }, db: { from: vi.fn(table => { if (table === 'management_members') return query; if (table === 'employees') return identityQuery; throw new Error('Unexpected table'); }), auth: { mfa: { getAuthenticatorAssuranceLevel: mfa } } } };
   vi.mocked(requireUser).mockResolvedValue(ctx);
-  return { ctx, query, mfa };
+  return { ctx, query, identityQuery, mfa };
 }
 
 describe('Founder access boundary', () => {
@@ -22,11 +23,13 @@ describe('Founder access boundary', () => {
     expect(ctx.db.from).toHaveBeenCalledWith('management_members');
     expect(query.eq).toHaveBeenCalledWith('user_id', 'test-user');
     expect(mfa).toHaveBeenCalledOnce();
+    expect(ctx.db.from).toHaveBeenCalledWith('employees');
   });
   it.each(['aal1', null])('does not grant full access at assurance %s', async aal => {
     const { ctx } = fixture({ aal });
     expect(await requireManagement('founder', '/founder')).toMatchObject({ mfaNeeded: true });
     expect(await managementRoleForSwitcher(ctx)).toBeNull();
+    expect(ctx.db.from).not.toHaveBeenCalledWith('employees');
   });
   it.each(['ceo','co_founder','employee','admin',null])('rejects a non-Founder membership %s', async role => {
     const { mfa } = fixture({ role });
@@ -46,7 +49,18 @@ describe('Founder access boundary', () => {
     expect(leadershipDestination({role,aal:'aal2'})).toEqual({status:'go',path});
     expect(leadershipDestination({role,aal:'aal1'})).toEqual({status:'mfa'});
   });
-  it('never routes an employee into leadership', () => {
-    expect(leadershipDestination({role:'employee',aal:'aal2'})).toEqual({status:'denied'});
+  it('routes employees only to their own workspace with AAL2', () => {
+    expect(leadershipDestination({role:'employee',aal:'aal2'})).toEqual({status:'go',path:'/employee'});
+    expect(leadershipDestination({role:'employee',aal:'aal1'})).toEqual({status:'mfa'});
+  });
+  it.each([null,{role:'founder',access_status:'suspended',employment_status:'active'},{role:'founder',access_status:'active',employment_status:'ended'},{role:'ceo',access_status:'active',employment_status:'active'}])('denies missing, inactive or mismatched corporate identity %j', async identity => {
+    const {ctx}=fixture({identity});
+    await expect(requireManagement('founder','/founder')).rejects.toThrow('NOT_FOUND');
+    expect(await managementRoleForSwitcher(ctx)).toBeNull();
+  });
+  it('fails closed when canonical identity lookup fails', async () => {
+    const {ctx}=fixture({identityError:new Error('unavailable')});
+    await expect(requireManagement('founder','/founder')).rejects.toThrow(/unavailable/);
+    expect(await managementRoleForSwitcher(ctx)).toBeNull();
   });
 });
