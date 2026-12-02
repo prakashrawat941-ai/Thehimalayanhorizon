@@ -28,6 +28,8 @@ export default function InviteAccept({ lang }) {
   const L = (en, hi) => lang === 'hi' ? hi : en;
   const [state, setState] = useState('loading');
   const [error, setError] = useState('');
+  const [useClaim, setUseClaim] = useState(false);
+  const [code, setCode] = useState('');
   const [busy, start] = useTransition();
   const router = useRouter();
 
@@ -47,12 +49,44 @@ export default function InviteAccept({ lang }) {
     {state === 'loading' ? <p role="status">{L('Checking invitation…','आमंत्रण की जाँच हो रही है…')}</p> : null}
     {state === 'invalid' ? <p role="alert">{L('This link could not be opened. Ask the Founder to resend it.','यह लिंक नहीं खुल सका। संस्थापक से इसे फिर भेजने के लिए कहें।')}</p> : null}
     {state === 'signed_out' ? <Link className="btn" href="/login?next=%2Fmanagement%2Finvite">{L('Sign in','साइन इन करें')}</Link> : null}
-    {state === 'ready' ? <button className="btn" disabled={busy} onClick={() => start(async () => {
-      setError('');
-      const result = await acceptInvite();
-      if (result.ok) router.replace(result.path);
-      else setError(result.message);
-    })}>{L('Accept invitation','आमंत्रण स्वीकार करें')}</button> : null}
+    {state === 'ready' ? <div className="stack">
+      <label><input type="checkbox" checked={useClaim} disabled={busy} onChange={e => { setUseClaim(e.target.checked); setError(''); setCode(''); }} /> {L('I received a one-time claim code','मुझे एक बार इस्तेमाल होने वाला क्लेम कोड मिला है')}</label>
+      <form className="stack" onSubmit={e => {
+        e.preventDefault();
+        if (busy) return;
+        setError('');
+        const submittedCode = code.trim().toUpperCase();
+        if (useClaim && !/^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(submittedCode)) {
+          setError(L('Enter the full claim code in the format XXXX-XXXX-XXXX.','पूरा क्लेम कोड XXXX-XXXX-XXXX के प्रारूप में भरें।'));
+          return;
+        }
+        start(async () => {
+          try {
+            if (useClaim) {
+              setCode('');
+              const { data, error: claimError } = await browserDb().rpc('claim_leadership_account', { p_code: submittedCode });
+              if (claimError || !data?.ok) {
+                setError(data?.reason === 'wrong_code'
+                  ? L('Incorrect code. Attempts left: ','गलत कोड। शेष प्रयास: ') + data.attemptsLeft
+                  : L('Claim unavailable. Confirm your invited email or ask the Founder for a new code.','क्लेम उपलब्ध नहीं है। आमंत्रित ईमेल सत्यापित करें या संस्थापक से नया कोड माँगें।'));
+                return;
+              }
+            }
+            const result = await acceptInvite();
+            if (result.ok) router.replace(result.path);
+            else if (result.message?.includes('CLAIM_CODE_REQUIRED')) {
+              setUseClaim(true);
+              setError(L('This invitation requires the claim code provided by the Founder.','इस आमंत्रण के लिए संस्थापक का क्लेम कोड आवश्यक है।'));
+            } else setError(result.message);
+          } catch {
+            setError(L('Could not confirm the invitation. Sign in again or contact the Founder.','आमंत्रण की पुष्टि नहीं हुई। फिर से साइन इन करें या संस्थापक से संपर्क करें।'));
+          }
+        });
+      }}>
+        {useClaim ? <label className="dsx-fld">{L('One-time claim code','एक बार इस्तेमाल होने वाला क्लेम कोड')}<input type="password" value={code} onChange={e => setCode(e.target.value)} maxLength={14} autoComplete="off" required disabled={busy} placeholder="XXXX-XXXX-XXXX" /></label> : null}
+        <button className="btn" type="submit" disabled={busy}>{busy ? L('Checking…','जाँच हो रही है…') : L('Accept invitation','आमंत्रण स्वीकार करें')}</button>
+      </form>
+    </div> : null}
     {error ? <p role="alert">{error}</p> : null}
   </section>;
 }
