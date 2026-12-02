@@ -1,5 +1,5 @@
 # THG — Consolidated Pending Work Register
-Updated: 2 December 2026 | Roadmap position: Step 27 of proposed 30
+Updated: 2 December 2026 | Roadmap position: Step 28 of proposed 30
 Founder instruction: collect unfinished items from earlier steps and complete them together in a consolidated integration and acceptance batch. Do not silently mark pending work complete. Do not defer security gates for features that would otherwise be activated. Continue on the existing working branch; no production changes or main merge without approval.
 
 ## A. Earlier steps: identity and foundation (through Step 16)
@@ -84,8 +84,15 @@ Founder instruction: collect unfinished items from earlier steps and complete th
 - [ ] Add human-reviewed AI content drafts, server-side provider credentials, rate limits, privacy-safe attribution, opt-in campaign notifications and verified campaign analytics (impressions, clicks, conversion, actual spend and ROAS).
 - [ ] Verify coupon eligibility, usage caps, booking price consistency and refund treatment; do not activate promotion discounts or paid placements until backend and tests are accepted.
 
-## M. Planned remaining roadmap
-28 business management and analytics; 29 automation/notifications/security; 30 full QA and deployment.
+## M. Step 28 — Business management and analytics
+- [ ] Verify executive record-count snapshot on Founder dashboard under real signed-in staging sessions, including every count query, actual RLS scope, missing-data states, mobile layout and build/CI.
+- [ ] Reconcile role-scoped booking, partner, office and approval counts with canonical source records. Current snapshot is all-time visible records, includes all booking statuses, and is not an audited company total or unique customer count.
+- [ ] Add time-range analytics, booking funnel, completed/cancelled trip metrics, occupancy, partner reporting, growth comparisons, data quality and privacy-safe customer reporting; no fabricated KPIs.
+- [ ] Define and approve multi-business entities, ownership, business-specific scopes, cost centers and cross-business consolidation. Do not represent proposed business lines as registered or operating entities.
+- [ ] Connect reconciled Capital and Growth metrics only after actual accounting and campaign-event integration; add authorized exports, audit, and regression coverage.
+
+## N. Planned remaining roadmap
+29 automation/notifications/security; 30 full QA and deployment.
 These are proposed milestones, not proof of completion; inspect existing modules before adding new code. Payroll calculations must remain gated until approved salary, leave, attendance and statutory rules are validated.
 
 ## Consolidated batch acceptance
