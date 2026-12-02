@@ -252,3 +252,46 @@ a.rf-cc:hover { border-color: var(--rf-blue); }
 @keyframes rf-premium-pan { from { transform:scale(1.035); } to { transform:scale(1); } }
 @keyframes rf-premium-enter { from { transform:translateY(14px); } to { transform:translateY(0); } }
 @media(prefers-reduced-motion:reduce){ .rf-home *, .rf-home *::before, .rf-home *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
+
+/* Phase 2: unified public shell only. Management/account/partner layouts are untouched. */
+.thh-public {
+ --ink:#112947; --ink-2:#304863; --muted:#536b83; --paper:#f7faff; --card:#fff; --line:#d6e3f0;
+ --green:#165cc7; --green-2:#124caa; --sage:#eaf3ff; --gold:#165cc7; --gold-light:#cfe3ff; --sky:#eaf3ff; --saffron:#2563eb;
+ --rf-blue:#165cc7; --rf-blue-2:#103b78; --rf-blue-l:#eaf3ff; --rf-mist:#f0f6fc; --rf-line:#d6e3f0;
+ min-height:100vh; background:var(--paper); color:var(--ink);
+}
+.thh-public .topbar { background:rgba(255,255,255,.97); border-color:var(--line); gap:12px; }
+.thh-public .topbar .brand { min-width:0; flex:0 1 auto; white-space:normal; }
+.thh-public .topbar .logo-mark { flex:none; width:42px; height:42px; }
+.thh-public .brand-text { min-width:0; }
+.thh-public .brand-name { color:#103b78; overflow-wrap:anywhere; }
+.thh-public .topbar-actions { flex-shrink:0; gap:8px; }
+.thh-public .topbar-actions .icon-link,.thh-public .topbar-actions .lang-btn,.thh-public .topbar-actions .btn { min-height:44px; }
+.thh-public .topbar .icon-link:hover { background:#eaf3ff; }
+.thh-public .topnav a.active { color:var(--green); border-color:var(--green); }
+.thh-public .tabbar { background:#fff; box-shadow:0 -8px 24px #103b7812; }
+.thh-public .tabbar a { min-width:0; text-align:center; padding:4px; }
+.thh-public .tabbar a.active .ico { padding:4px 13px; border-radius:14px; background:#eaf3ff; }
+.thh-public .footer { background:#eef5ff; border-color:var(--line); padding-top:16px; }
+.thh-public .footer-brand strong { color:#103b78; }
+.thh-public .footer-col a { color:#304863; }
+.thh-public .footer-col a:hover { color:#124caa; }
+.thh-public .rf-page { background:var(--paper); }
+.thh-public .rf-page .rf-band { background:linear-gradient(180deg,#eaf3ff,#f7faff); }
+.thh-public .rf-page .card { border-color:var(--line); }
+.thh-public :focus-visible { outline-color:#2563eb; }
+@media(min-width:900px) and (max-width:1179px) {
+ .thh-public .topbar:not(.cab-topbar) { flex-wrap:wrap; }
+ .thh-public .topbar:not(.cab-topbar) .topnav { display:flex; order:3; flex:1 0 100%; margin:0; justify-content:center; gap:24px; }
+}
+@media(max-width:400px) {
+ .thh-public .topbar { padding-inline:10px; gap:6px; }
+ .thh-public .topbar .logo-mark { width:32px; height:32px; }
+ .thh-public .topbar .brand { gap:6px; }
+ .thh-public .topbar .brand-name { font-size:.91rem; }
+ .thh-public .topbar-actions { gap:4px; }
+ .thh-public .topbar-actions .text-link { font-size:.85rem; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .thh-public .tabbar .ico,.thh-public .card,.thh-public .btn { transition:none; }
+}
