@@ -3,7 +3,7 @@ import { useEffect,useState,useTransition } from 'react';
 import { recordAttendance } from '@/app/(management)/management/dashboard-actions';
 import { browserDb } from '@/lib/supabase/client';
 
-function dateIST(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
+function dateIST(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return [p.year,p.month,p.day].join('-');}
 function timeIST(value){return value?new Date(value).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'}):'—';}
 export default function Attendance({lang}) {
  const L=(en,hi)=>lang==='hi'?hi:en;
