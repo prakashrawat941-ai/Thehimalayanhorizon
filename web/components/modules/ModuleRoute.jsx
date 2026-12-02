@@ -4,6 +4,8 @@ import { loadFinance, loadManagementEvents, loadOffices, loadPeople, loadWork } 
 import { decide } from '@/app/(management)/management/dashboard-actions';
 import { MODULE_PATH, ROLE_BASE, sectionsFor } from '@/lib/modules/modules';
 import { ModuleWorkspace } from './ModuleWorkspace';
+import { WorkforceDirectory } from './WorkforceDirectory';
+import { loadWorkforceDirectory } from '@/lib/management/workforce-directory';
 
 // Which existing management_work view each role's live approval queue uses (lib/dash/management-live.js).
 const WORK_VIEW = { founder: 'founder', ceo: 'reviews', co_founder: null };
@@ -50,5 +52,9 @@ export async function ModuleRoute({ role, moduleKey }) {
     employeeId: identity.employee_id || null,
   };
 
-  return <ModuleWorkspace role={role} moduleKey={moduleKey} lang={lang} live={live} me={me} decide={decide} />;
+  const directory = moduleKey === 'workforce' ? await loadWorkforceDirectory(db, role) : null;
+  return <>
+    {directory && <WorkforceDirectory directory={directory} role={role} lang={lang}/>}
+    <ModuleWorkspace role={role} moduleKey={moduleKey} lang={lang} live={live} me={me} decide={decide} />
+  </>;
 }
