@@ -1,5 +1,5 @@
 # THG — Consolidated Pending Work Register
-Updated: 2 December 2026 | Roadmap position: Step 21 of proposed 30
+Updated: 2 December 2026 | Roadmap position: Step 22 of proposed 30
 Founder instruction: collect unfinished items from earlier steps and complete them together in a consolidated integration and acceptance batch. Do not silently mark pending work complete. Do not defer security gates for features that would otherwise be activated. Continue on the existing working branch; no production changes or main merge without approval.
 
 ## A. Earlier steps: identity and foundation (through Step 16)
@@ -43,8 +43,14 @@ Founder instruction: collect unfinished items from earlier steps and complete th
 - [ ] Agree transparent evaluation criteria, employee correction/appeal process, and audited human review before any formal performance evaluation. Do not infer absence, productivity score, pay deductions or disciplinary outcomes from activity counts.
 - [ ] Add authorized export and reporting only after privacy and access checks.
 
-## G. Planned remaining roadmap
-22 THG Connect; 23 village office; 24 roles and permissions; 25 central approvals; 26 finance and investment; 27 marketing/ads/promotions; 28 business management and analytics; 29 automation/notifications/security; 30 full QA and deployment.
+## G. Step 22 — THG Connect
+- [ ] Review and apply docs/migrations/thg-connect-query-candidate.sql on staging; validate private participant RLS, active role/MFA, idempotency, reply authorization, recipient selection, notification delivery, metadata-only audit and access revocation. SQL candidate is committed but not applied.
+- [ ] Validate UI and signed-in flow employee to CEO, CEO/co-founder to Founder, recipient response; keep THG_CONNECT_QUERIES disabled until tests pass. Confirm routing policy and define reassignment when leadership changes, pagination and retention.
+- [ ] Add conversation threads, participant-only direct/group messaging, read receipts, realtime, private attachments, meeting scheduling, announcements/approval and notification integration. No cross-participant surveillance or secret content in notifications/audit.
+- [ ] Verify build and preview, resolve any duplicate communication modules.
+
+## H. Planned remaining roadmap
+23 village office; 24 roles and permissions; 25 central approvals; 26 finance and investment; 27 marketing/ads/promotions; 28 business management and analytics; 29 automation/notifications/security; 30 full QA and deployment.
 These are proposed milestones, not proof of completion; inspect existing modules before adding new code. Payroll calculations must remain gated until approved salary, leave, attendance and statutory rules are validated.
 
 ## Consolidated batch acceptance
