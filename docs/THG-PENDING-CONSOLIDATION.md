@@ -140,3 +140,6 @@ These are proposed milestones, not proof of completion; inspect existing modules
 3. Run repeatable staging-only database, unit, integration, browser and negative authorization tests; document actual evidence, failures and retest results.
 4. Verify preview, private caching, MFA, audit logs, secrets, security advisors, mobile usability, and no sample data presented as live.
 5. Provide one consolidated acceptance report and staging preview. Main merge and production activation require explicit approval. A security-dependent feature stays disabled until its own prerequisite tests pass.
+
+## Batch B — holiday calendar checkpoint
+- Existing holiday/schedule catalog inspection did not identify a reusable table; added docs/migrations/thg-holiday-calendar-candidate.sql, not applied. CEO proposal, independent Founder approval + apply, published company/office scope, duplicate date/scope protection and active corporate RLS. Calendar route /management/holidays and navigation gated by THG_HOLIDAY_CALENDAR. Structured holiday category excluded from generic form. No holidays seeded, no payroll changes. Validate migration, role visibility, duplicate races, approval execution and UI before activation. Cancellation, schedules and paid holiday policy remain pending. Vercel build-rate-limit previously reported; latest build and CI not verified.
