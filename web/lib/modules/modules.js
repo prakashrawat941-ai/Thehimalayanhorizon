@@ -203,7 +203,7 @@ export const MODULES = {
     ],
     roles: { founder: ['health', 'roles', 'permissions', 'sessions', 'alerts', 'suspend', 'incidents', 'backups', 'integrations'], co_founder: ['health', 'incidents', 'integrations'] },
     scope: {
-      founder: ['Hiding a button is not security. Every rule here is enforced by Codex backend and Supabase RLS.', 'बटन छिपाना सुरक्षा नहीं है। यहाँ का हर नियम Codex बैकएंड और Supabase RLS लागू करते हैं।'],
+      founder: ['Hiding a button is not security. Existing access actions use server and database guards; planned custom permissions require backend enforcement and acceptance before activation.', 'बटन छिपाना सुरक्षा नहीं है। मौजूदा एक्सेस कार्रवाई पर सर्वर और डेटाबेस सुरक्षा लागू है; नई कस्टम अनुमतियाँ परीक्षण और बैकएंड सुरक्षा के बाद ही सक्रिय होंगी।'],
       co_founder: ['Website and PWA health, technical issues and integrations status.', 'वेबसाइट और PWA स्थिति, तकनीकी समस्याएँ और इंटीग्रेशन स्थिति।'],
     },
     links: { founder: [link('/founder/access', 'Access management (approved screen)', 'एक्सेस प्रबंधन (स्वीकृत स्क्रीन)'), link('/founder/audit', 'Audit log (approved screen)', 'ऑडिट लॉग (स्वीकृत स्क्रीन)')], co_founder: [link('/co-founder/releases', 'App releases', 'ऐप रिलीज़')] },
