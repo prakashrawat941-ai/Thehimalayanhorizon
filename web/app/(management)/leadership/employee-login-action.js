@@ -35,7 +35,13 @@ export async function signInWithEmployeeId(form) {
     }
     const {data:member,error:memberError}=await sessionClient.from('management_members').select('role').eq('user_id',data.user.id).maybeSingle();
     const path=memberError?null:employeeLoginPath(member?.role);
-    if(!path || member.role!==row.role){
+    // Re-read the canonical identity after password authentication: access may have changed
+    // between the first lookup and session creation.
+    const {data:current,error:currentError}=await directory.from('employees')
+      .select('user_id,role,access_status,employment_status')
+      .eq('employee_id',id).maybeSingle();
+    if(currentError || !validEmployeeLoginRecord(current) || current.user_id!==data.user.id
+      || current.role!==row.role || !path || member.role!==current.role){
       await sessionClient.auth.signOut({scope:'local'});return rejected();
     }
     // Each destination rechecks the current membership and AAL2. Password success alone is insufficient.
