@@ -1,4 +1,5 @@
 import '../launch.css';
+import '../public-refresh.css';
 import LaunchScreen from '@/components/LaunchScreen';
 import { Header, TabBar } from '@/components/Header';
 import { Footer } from '@/components/Footer';
@@ -13,7 +14,7 @@ export default async function PublicLayout({ children }) {
   const { t, L, lang } = tr;
   const brand = settings.brand || {};
   const labels = Object.fromEntries(['home', 'nav_cab', 'nav_planner', 'nav_villages', 'search', 'admin', 'partner', 'account', 'signin', 'plan_your_trip', 'villages', 'plan', 'cabs', 'notifications'].map(key => [key, t(key)]));
-  return <>
+  return <div className="thh-public">
     <LaunchScreen />
     <a className="skip" href="#main">{t('skip')}</a>
     <Header lang={lang} labels={labels} roles={session.roles}
@@ -22,5 +23,5 @@ export default async function PublicLayout({ children }) {
     <main id="main" tabIndex={-1}>{children}</main>
     <Footer tr={tr} signedIn={!!session.user} />
     <TabBar labels={labels} />
-  </>;
+  </div>;
 }
