@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { getT } from '@/lib/i18n/server';
 import { getSession } from '@/lib/auth';
+import { employeeIdLoginEnabled } from '@/lib/management/employee-login';
 import { LeadershipForm } from './LeadershipForm';
 
 export const metadata = { title: 'Leadership sign in', robots: { index: false } };
@@ -23,6 +24,10 @@ export default async function LeadershipLogin({ searchParams }) {
     google_failed: L('Google sign-in did not work. Please try again.', 'Google लॉगिन नहीं हो पाया। फिर कोशिश करें।'),
     or: L('or use email', 'या ईमेल से'),
     email: L('Email', 'ईमेल'),
+    employee_id: L('Employee ID','कर्मचारी आईडी'),
+    use_id: L('Use employee ID','कर्मचारी आईडी से'),
+    use_email: L('Use email','ईमेल से'),
+    id_unavailable: L('Employee ID sign-in is not enabled yet. Use your registered email.','कर्मचारी आईडी लॉगिन अभी चालू नहीं है। पंजीकृत ईमेल इस्तेमाल करें।'),
     password: L('Password', 'पासवर्ड'),
     signin: L('Sign in', 'लॉगिन'),
     loading: L('Signing in…', 'लॉगिन हो रहा है…'),
@@ -32,7 +37,7 @@ export default async function LeadershipLogin({ searchParams }) {
     <div className="auth-split">
       <div className="auth-form">
         <div style={{ width: '100%', maxWidth: 400 }}>
-          <LeadershipForm text={text} initialError={authError} />
+          <LeadershipForm text={text} initialError={authError} employeeIdAvailable={employeeIdLoginEnabled()} />
         </div>
       </div>
     </div>
