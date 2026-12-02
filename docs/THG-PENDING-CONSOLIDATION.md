@@ -1,5 +1,5 @@
 # THG — Consolidated Pending Work Register
-Updated: 2 December 2026 | Roadmap position: Step 19 of proposed 30
+Updated: 2 December 2026 | Roadmap position: Step 20 of proposed 30
 Founder instruction: collect unfinished items from earlier steps and complete them together in a consolidated integration and acceptance batch. Do not silently mark pending work complete. Do not defer security gates for features that would otherwise be activated. Continue on the existing working branch; no production changes or main merge without approval.
 
 ## A. Earlier steps: identity and foundation (through Step 16)
@@ -30,8 +30,15 @@ Founder instruction: collect unfinished items from earlier steps and complete th
 - [ ] Task priority, progress, formal completion review/return, employee-wise work history and overdue reminders.
 - [ ] Verify real CEO-to-employee assignment, one report per IST day, completion note, cross-account denial, build and signed-in deployment.
 
-## E. Planned remaining roadmap
-20 Salary and payroll; 21 employee performance; 22 THG Connect; 23 village office; 24 roles and permissions; 25 central approvals; 26 finance and investment; 27 marketing/ads/promotions; 28 business management and analytics; 29 automation/notifications/security; 30 full QA and deployment.
+## E. Step 20 — Salary and payroll
+- [ ] Implement effective-dated confidential salary structures tied to existing employee UUIDs, with currency/paise validation and separate authorization for salary changes.
+- [ ] Confirm salary components, approved attendance/leave treatment, overtime, allowances, incentives, applicable statutory deductions and payroll period rules; obtain business/accounting acceptance.
+- [ ] Add monthly payroll draft, independent approval (including leadership compensation), immutable approved snapshots, corrections and duplicate payroll/payment prevention.
+- [ ] Add employee-only own payslips and payment history, authorized Founder/finance access, CEO scope only if explicitly granted, audited exports and actual payment reconciliation.
+- [ ] Test RLS, MFA, cross-employee access, signed-in UI, arithmetic, audit and private caching. No salary database or payment activation in Step 20; only non-persistent Founder planning preview and CI test added.
+
+## F. Planned remaining roadmap
+21 employee performance; 22 THG Connect; 23 village office; 24 roles and permissions; 25 central approvals; 26 finance and investment; 27 marketing/ads/promotions; 28 business management and analytics; 29 automation/notifications/security; 30 full QA and deployment.
 These are proposed milestones, not proof of completion; inspect existing modules before adding new code. Payroll calculations must remain gated until approved salary, leave, attendance and statutory rules are validated.
 
 ## Consolidated batch acceptance
