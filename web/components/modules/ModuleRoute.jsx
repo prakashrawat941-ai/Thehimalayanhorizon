@@ -134,6 +134,7 @@ export async function ModuleRoute({ role, moduleKey }) {
     {queries && <ConnectQueries role={role} userId={user.id} rows={queries.data||[]} connected={!queries.error} lang={lang}/>}
     {capitalRegister && <CapitalRequests register={capitalRegister} role={role} lang={lang}/>}
     {marketingRegister && <CapitalRequests register={marketingRegister} role={role} lang={lang} kind="marketing"/>}
+    {moduleKey==='capital' && ['founder','ceo'].includes(role) && process.env.THG_PAYROLL_STATEMENTS==='enabled' && <a className="btn btn-ghost" href="/management/payroll">{lang==='hi'?'निजी वेतन विवरण':'Private salary statements'}</a>}
     {moduleKey==='capital' && role==='founder' && <PayrollPlanning lang={lang}/>}
     <ModuleWorkspace role={role} moduleKey={moduleKey} lang={lang} live={live} me={me} decide={decide} />
   </>;
