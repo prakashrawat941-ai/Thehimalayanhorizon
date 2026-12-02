@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {parseRupees,previewPayroll} from '../../web/lib/management/payroll-preview.mjs';
+assert.equal(parseRupees('100.05'),10005);
+assert.equal(parseRupees('1.2'),120);
+assert.equal(parseRupees('0'),0);
+for(const v of ['-1','1.001','1e3','NaN','Infinity','100000000','',null,12])assert.equal(parseRupees(v),null);
+assert.deepEqual(previewPayroll({basic:'25000.10',allowances:'2000.20',incentives:'1000.30',deductions:'1500.40'}),{ok:true,grossPaise:2800060,deductionsPaise:150040,netPaise:2650020});
+assert.deepEqual(previewPayroll({basic:'0',allowances:'0',incentives:'0',deductions:'1'}),{ok:false,error:'deductions_exceed_gross'});
+assert.equal(previewPayroll({basic:'',allowances:'0',incentives:'0',deductions:'0'}).ok,false);
+console.log('payroll preview arithmetic: ok');
