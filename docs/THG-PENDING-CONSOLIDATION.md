@@ -1,5 +1,5 @@
 # THG — Consolidated Pending Work Register
-Updated: 2 December 2026 | Roadmap position: Step 24 of proposed 30
+Updated: 2 December 2026 | Roadmap position: Step 25 of proposed 30
 Founder instruction: collect unfinished items from earlier steps and complete them together in a consolidated integration and acceptance batch. Do not silently mark pending work complete. Do not defer security gates for features that would otherwise be activated. Continue on the existing working branch; no production changes or main merge without approval.
 
 ## A. Earlier steps: identity and foundation (through Step 16)
@@ -63,8 +63,15 @@ Founder instruction: collect unfinished items from earlier steps and complete th
 - [ ] Reconcile existing active/suspended/revoked employee status with every guarded route and RPC, including session revocation and temporary access expiry. Verify inactive accounts are denied and no stale session bypass exists.
 - [ ] Keep COO/Manager workspace routing and custom roles disabled until approved policy and end-to-end authorization tests exist. Preserve existing Founder/Admin access separation and test role switcher, direct URL/API access and cross-role denial.
 
-## J. Planned remaining roadmap
-25 central approvals; 26 finance and investment; 27 marketing/ads/promotions; 28 business management and analytics; 29 automation/notifications/security; 30 full QA and deployment.
+## J. Step 25 — Central approvals
+- [ ] Reuse existing approval_requests, approval_policies, approval_decisions, versions, idempotency, and notification engine. Existing leadership pages are connected; no duplicate engine added.
+- [ ] Confirm strict CEO-first review policy versus the current Founder override for pending_ceo; explicitly resolve independent countersignature for Founder-originated requests and Digital ID issuance. Test self-approval denial and caller/role scope.
+- [ ] Verify dedicated Digital ID submission and approval detail rendering; generic form and shared server-action validation now exclude digital_id, while actual DB authorization must be independently verified. Add appropriate handling of invalidated/revision states.
+- [ ] Bridge remaining legacy work flows with the central engine without losing history or enabling duplicate actions. Implement category-specific execution for CMS, listings, partner/hiring/termination, role changes, finance and marketing only after approval; generic recorded decisions are not executed business changes.
+- [ ] Add employee request scope, SLA and reminder/escalation policies, end-to-end review/return/resubmit/apply tests, concurrency/version and replay checks, audit, RLS and preview/CI verification.
+
+## K. Planned remaining roadmap
+26 finance and investment; 27 marketing/ads/promotions; 28 business management and analytics; 29 automation/notifications/security; 30 full QA and deployment.
 These are proposed milestones, not proof of completion; inspect existing modules before adding new code. Payroll calculations must remain gated until approved salary, leave, attendance and statutory rules are validated.
 
 ## Consolidated batch acceptance
