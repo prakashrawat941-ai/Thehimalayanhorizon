@@ -28,7 +28,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: '22.22.2'
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci --no-audit --no-fund
@@ -75,7 +75,7 @@ jobs:
           exit $fail
       - name: Account pages send visitors to login
         run: |
-          for p in /founder /founder/access /founder/connect /ceo /co-founder /employee /management/onboarding /management/digital-id /account /account/cab /account/profile /trips/00000000-0000-0000-0000-000000000000 /partner /partner/join /partner/calendar; do
+          for p in /founder /founder/access /founder/connect /ceo /co-founder /employee /management/onboarding /management/digital-id /employee/leave /management/holidays /management/schedule /management/payroll /account /account/cab /account/profile /trips/00000000-0000-0000-0000-000000000000 /partner /partner/join /partner/calendar; do
             loc=$(curl -sS --max-time 30 -o /dev/null -w "%{redirect_url}" "http://localhost:3000$p") || exit 1
             echo "$p -> $loc"; echo "$loc" | grep -q "/login?next=" || exit 1
           done
