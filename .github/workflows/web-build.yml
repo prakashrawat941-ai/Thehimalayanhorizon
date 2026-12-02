@@ -42,6 +42,8 @@ jobs:
         run: node ../tests/web/activity-summary.mjs
       - name: Management input and active identity regression
         run: node --test ../tests/web/access-validation.mjs
+      - name: Digital ID QR reference regression
+        run: node --test ../tests/web/digital-id-qr.mjs
       - name: Require staging configuration
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.THH_STAGING_SUPABASE_URL }}
