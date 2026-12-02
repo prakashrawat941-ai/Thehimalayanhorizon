@@ -6,6 +6,8 @@ import { MODULE_PATH, ROLE_BASE, sectionsFor } from '@/lib/modules/modules';
 import { ModuleWorkspace } from './ModuleWorkspace';
 import { WorkforceDirectory } from './WorkforceDirectory';
 import { PayrollPlanning } from './PayrollPlanning';
+import { CapitalRequests } from './CapitalRequests';
+import { loadCapitalRequests } from '@/lib/management/capital-requests';
 import { ActivitySummary } from './ActivitySummary';
 import { ConnectQueries } from './ConnectQueries';
 import { VillageOfficeDirectory } from './VillageOfficeDirectory';
@@ -61,16 +63,18 @@ export async function ModuleRoute({ role, moduleKey }) {
   const queries = moduleKey==='connect' && process.env.THG_CONNECT_QUERIES==='enabled'
     ? await db.from('thg_connect_queries').select('id,sender_id,recipient_id,sender_role,recipient_role,subject,body,created_at,reply,replied_at').or('sender_id.eq.'+user.id+',recipient_id.eq.'+user.id).order('created_at',{ascending:false}).limit(100)
     : null;
-  const [directory,activitySummary,officeDirectory] = await Promise.all([
+  const [directory,activitySummary,officeDirectory,capitalRegister] = await Promise.all([
     moduleKey==='workforce' ? loadWorkforceDirectory(db,role) : null,
     moduleKey==='workforce' && ['founder','ceo'].includes(role) ? loadActivitySummary(db,role) : null,
-    moduleKey==='village' && ['founder','ceo'].includes(role) ? loadVillageOffices(db,role) : null
+    moduleKey==='village' && ['founder','ceo'].includes(role) ? loadVillageOffices(db,role) : null,
+    moduleKey==='capital' && ['founder','ceo'].includes(role) ? loadCapitalRequests(db,role) : null
   ]);
   return <>
     {directory && <WorkforceDirectory directory={directory} role={role} lang={lang}/>}
     {officeDirectory && <VillageOfficeDirectory directory={officeDirectory} role={role} lang={lang}/>}
     {activitySummary && <ActivitySummary summary={activitySummary} lang={lang}/>}
     {queries && <ConnectQueries role={role} userId={user.id} rows={queries.data||[]} connected={!queries.error} lang={lang}/>}
+    {capitalRegister && <CapitalRequests register={capitalRegister} role={role} lang={lang}/>}
     {moduleKey==='capital' && role==='founder' && <PayrollPlanning lang={lang}/>}
     <ModuleWorkspace role={role} moduleKey={moduleKey} lang={lang} live={live} me={me} decide={decide} />
   </>;
