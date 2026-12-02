@@ -1,5 +1,5 @@
 # THG — Consolidated Pending Work Register
-Updated: 2 December 2026 | Roadmap position: Step 28 of proposed 30
+Updated: 2 December 2026 | Roadmap position: Step 29 of proposed 30
 Founder instruction: collect unfinished items from earlier steps and complete them together in a consolidated integration and acceptance batch. Do not silently mark pending work complete. Do not defer security gates for features that would otherwise be activated. Continue on the existing working branch; no production changes or main merge without approval.
 
 ## A. Earlier steps: identity and foundation (through Step 16)
@@ -91,8 +91,15 @@ Founder instruction: collect unfinished items from earlier steps and complete th
 - [ ] Define and approve multi-business entities, ownership, business-specific scopes, cost centers and cross-business consolidation. Do not represent proposed business lines as registered or operating entities.
 - [ ] Connect reconciled Capital and Growth metrics only after actual accounting and campaign-event integration; add authorized exports, audit, and regression coverage.
 
-## N. Planned remaining roadmap
-29 automation/notifications/security; 30 full QA and deployment.
+## N. Step 29 — Automation, notifications and security
+- [ ] Verify explicit notification read marking, unread filter, employee inbox and safe role-specific links in authenticated staging. Staging catalog confirmed own-row SELECT/UPDATE RLS and authenticated UPDATE limited to read_at; actual session tests and build pending.
+- [ ] Implement durable task and approval reminder scheduler with deduplication, retry/backoff, failure visibility, delivery acknowledgements and time-zone policies. No scheduled jobs enabled by Step 29.
+- [ ] Add authorized employee and leadership notification preferences, email, WhatsApp and push provider connections with consent, minimal message content, verified delivery and safe secret handling.
+- [ ] Complete active employee access enforcement across existing guards and direct RPCs, session revocation, security alerts, incident reporting, audit retention and private caching; no custom security controls declared live before verification.
+- [ ] Verify backups and restore drills, monitoring, actual deployment status, dependency scans, advisor findings and CI logs. Do not present unavailable system health as success.
+
+## O. Planned remaining roadmap
+30 consolidated pending implementation, full QA and staging acceptance.
 These are proposed milestones, not proof of completion; inspect existing modules before adding new code. Payroll calculations must remain gated until approved salary, leave, attendance and statutory rules are validated.
 
 ## Consolidated batch acceptance
