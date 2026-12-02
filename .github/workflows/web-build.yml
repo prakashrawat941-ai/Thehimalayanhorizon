@@ -77,7 +77,7 @@ jobs:
           exit $fail
       - name: Account pages send visitors to login
         run: |
-          for p in /founder /founder/access /founder/connect /ceo /co-founder /employee /management/onboarding /management/digital-id /employee/leave /management/holidays /management/schedule /management/payroll /account /account/cab /account/profile /trips/00000000-0000-0000-0000-000000000000 /partner /partner/join /partner/calendar; do
+          for p in /founder /founder/access /founder/connect /ceo /ceo/website /co-founder /employee /management/onboarding /management/digital-id /employee/leave /management/holidays /management/schedule /management/payroll /account /account/cab /account/profile /trips/00000000-0000-0000-0000-000000000000 /partner /partner/join /partner/calendar; do
             loc=$(curl -sS --max-time 30 -o /dev/null -w "%{redirect_url}" "http://localhost:3000$p") || exit 1
             echo "$p -> $loc"; echo "$loc" | grep -q "/login?next=" || exit 1
           done
