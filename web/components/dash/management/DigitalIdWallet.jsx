@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
-import { browserDb } from '@/lib/supabase/client';
+import { checkOwnDigitalId } from '@/app/(management)/management/digital-id-actions';
 
 export function DigitalIdWallet({ identity, reference, lang, initialStatus }) {
  const L=(en,hi)=>lang==='hi'?hi:en;
@@ -13,12 +13,9 @@ export function DigitalIdWallet({ identity, reference, lang, initialStatus }) {
    if(busy)return;
    setBusy(true);setStatus('checking');setMessage('');setCheckedAt(null);
    try{
-     const {data,error}=await browserDb().rpc('my_digital_id');
-     if(error||data?.status!=='issued'){setStatus(data?.status||'unavailable');setMessage(L('Card is not currently confirmed valid. Reload the page.','कार्ड की वर्तमान वैधता की पुष्टि नहीं हुई। पेज फिर खोलें।'));return;}
-     // Ensure the fresh issuance is the same record shown in the wallet.
-     const {data:request,error:lookupError}=await browserDb().from('approval_requests').select('id').eq('public_id',data.approvalId).eq('category','digital_id').maybeSingle();
-     if(lookupError||request?.id!==reference){setStatus('unavailable');setMessage(L('Card record changed. Reload the page.','कार्ड रिकॉर्ड बदला है। पेज फिर खोलें।'));return;}
-     const time=new Date().toISOString();
+     const result=await checkOwnDigitalId(reference);
+     if(!result?.ok||result.status!=='issued'){setStatus('unavailable');setMessage(L('Card is not currently confirmed valid. Reload the page.','कार्ड की वर्तमान वैधता की पुष्टि नहीं हुई। पेज फिर खोलें।'));return;}
+     const time=result.checkedAt;
      if(print){
        // Commit the freshly verified card before invoking the browser's print dialog.
        flushSync(()=>{setStatus('issued');setCheckedAt(time);});
