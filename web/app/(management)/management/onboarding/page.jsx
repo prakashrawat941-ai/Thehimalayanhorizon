@@ -6,6 +6,7 @@ import { workspaceForRole } from '@/lib/management/permissions';
 import { loadEmployeeIdentity } from '@/lib/management/identity';
 import { getT } from '@/lib/i18n/server';
 import Mfa from '../Mfa';
+import { DigitalIdentity } from '@/components/dash/management/DigitalIdentity';
 import { ProfileForm, PasswordForm } from '@/app/(public)/account/profile/ProfileForms';
 import '@/app/dash.css';
 
@@ -48,7 +49,8 @@ export default async function Onboarding() {
     <section className="dsx-card"><h2>{L('3. Personal profile','3. व्यक्तिगत प्रोफ़ाइल')}</h2>
       {verified.profile ? <ProfileForm profile={verified.profile} email={verified.user.email || ''} text={text}/> : <p role="status">{L('Profile unavailable. Refresh or contact support.','प्रोफ़ाइल उपलब्ध नहीं है। फिर कोशिश करें या सहायता लें।')}</p>}
     </section>
-    <section className="dsx-card"><h2>{L('4. Digital ID card','4. डिजिटल आईडी कार्ड')}</h2><p>{L('Application and approval are not yet available. No card has been issued.','आवेदन और अनुमोदन अभी उपलब्ध नहीं हैं। कार्ड जारी नहीं हुआ है।')}</p></section>
+    <DigitalIdentity identity={identity} lang={lang}/>
+    {!identity && <section className="dsx-card"><h2>{L('Digital ID card','डिजिटल आईडी कार्ड')}</h2><p>{L('No identity record available. No card has been issued.','पहचान रिकॉर्ड उपलब्ध नहीं है। कार्ड जारी नहीं हुआ है।')}</p></section>}
     <p className="muted">{L('This guided setup does not enforce completion. Save each form before continuing.','यह मार्गदर्शित सेटअप पूरा करना अनिवार्य नहीं करता। आगे बढ़ने से पहले हर फ़ॉर्म सेव करें।')}</p>
     <Link className="btn" href={path}>{L('Open my dashboard','मेरा डैशबोर्ड खोलें')}</Link>
   </main>;
