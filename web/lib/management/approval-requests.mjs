@@ -9,7 +9,7 @@
  */
 
 export const RISKS = ['low', 'medium', 'high', 'critical'];
-export const isGenericApprovalCategory = (category) => typeof category === 'string' && category !== 'digital_id';
+export const isGenericApprovalCategory = (category) => typeof category === 'string' && !['digital_id','leave'].includes(category);
 export const SCOPES = ['inbox', 'mine', 'history', 'all'];
 export const STATUSES = ['pending_ceo', 'pending_founder', 'approved', 'applying', 'applied',
   'revision_required', 'rejected', 'withdrawn', 'failed'];
