@@ -1,6 +1,6 @@
 'use client';
 import { useState, useTransition } from 'react';
-import { browserDb } from '@/lib/supabase/client';
+import { verifyDigitalId,revokeDigitalId } from '@/app/(management)/management/digital-id-actions';
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 export function DigitalIdVerifier({ lang }) {
@@ -12,8 +12,8 @@ export function DigitalIdVerifier({ lang }) {
  const [busy,start]=useTransition();
  const statuses={valid:L('Valid at time of check','जाँच के समय वैध'),revoked:L('Revoked','रद्द'),invalidated:L('Invalidated','अमान्य'),not_found:L('Not found','नहीं मिला')};
  async function read(id){
-   const {data,error:err}=await browserDb().rpc('digital_id_verify_internal',{p_approval_id:id});
-   if(err||!Object.hasOwn(statuses,data?.status))throw new Error('Verification unavailable');
+   const data=await verifyDigitalId(id);
+   if(!data?.ok||!Object.hasOwn(statuses,data.status))throw new Error('Verification unavailable');
    setChecked({id,...data});
  }
  function verify(e){
@@ -28,9 +28,9 @@ export function DigitalIdVerifier({ lang }) {
    const id=checked.id;const note=reason.trim();if(note.length<3||note.length>500)return;
    setChecked(null);setError('');
    start(async()=>{try{
-     const {error:err}=await browserDb().rpc('digital_id_revoke',{p_approval_id:id,p_reason:note});
-     if(err)throw err;
-     await read(id);setReason('');
+     const data=await revokeDigitalId(id,note);
+     if(!data?.ok||data.status!=='revoked')throw new Error('Revocation not confirmed');
+     setChecked({id,...data});setReason('');
    }catch{setError(L('Revocation result not confirmed. Verify again before retrying.','रद्द करने की पुष्टि नहीं हुई। फिर प्रयास से पहले सत्यापित करें।'))}});
  }
  return <section className="dsx-card stack">
@@ -41,6 +41,7 @@ export function DigitalIdVerifier({ lang }) {
      <button className="btn" disabled={busy}>{L('Check current validity','वर्तमान वैधता जाँचें')}</button>
    </form>
    {checked&&<div className="stack" role="status"><strong>{statuses[checked.status]}</strong>
+     {checked.checkedAt&&<p>{L('Verified (UTC)','सत्यापन (UTC)')}: <time dateTime={checked.checkedAt}>{checked.checkedAt}</time></p>}
      {checked.status==='valid'&&checked.identity&&<dl><dt>{L('Name','नाम')}</dt><dd>{checked.identity.fullName}</dd><dt>{L('Employee ID','कर्मचारी आईडी')}</dt><dd>{checked.identity.employeeId}</dd><dt>{L('Designation','पद')}</dt><dd>{checked.identity.designation||'—'}</dd></dl>}
      <p className="muted">{L('A saved result is not proof of current validity. Check again before relying on it.','पुराना परिणाम वर्तमान वैधता का प्रमाण नहीं है। भरोसा करने से पहले फिर जाँचें।')}</p>
    </div>}
