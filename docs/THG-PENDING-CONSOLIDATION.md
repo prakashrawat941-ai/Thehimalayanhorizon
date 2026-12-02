@@ -1,5 +1,5 @@
 # THG — Consolidated Pending Work Register
-Updated: 2 December 2026 | Roadmap position: Step 29 of proposed 30
+Updated: 2 December 2026 | Roadmap position: Step 30 initiated; acceptance OPEN (not completed)
 Founder instruction: collect unfinished items from earlier steps and complete them together in a consolidated integration and acceptance batch. Do not silently mark pending work complete. Do not defer security gates for features that would otherwise be activated. Continue on the existing working branch; no production changes or main merge without approval.
 
 ## A. Earlier steps: identity and foundation (through Step 16)
@@ -98,8 +98,17 @@ Founder instruction: collect unfinished items from earlier steps and complete th
 - [ ] Complete active employee access enforcement across existing guards and direct RPCs, session revocation, security alerts, incident reporting, audit retention and private caching; no custom security controls declared live before verification.
 - [ ] Verify backups and restore drills, monitoring, actual deployment status, dependency scans, advisor findings and CI logs. Do not present unavailable system health as success.
 
-## O. Planned remaining roadmap
-30 consolidated pending implementation, full QA and staging acceptance.
+## O. Step 30 — Consolidated acceptance: OPEN
+Audit baseline: ebcc77f9365d905e4777ecdcd261d65c6d60fa65.
+- Vercel confirmed READY for baseline branch preview, deployment c9xNr6qcanjh44TYmRUsszKKftPC; this proves build, not authenticated acceptance. New commits need separate checks.
+- At baseline, current branch 125 commits ahead of main, 0 behind. 13 open PRs found (#4, #11, #16, #21, #27, #29, #30, #31, #39, #40, #41, #42, #43).
+- After first Step 30 changes, comparisons show #41 and #42 head branches are ancestors of working branch, as is unified baseline; #43 diverged, 3 commits not ancestors, 37 changed-file entries in reverse comparison. PlaceSearch accessibility fix already has identical blob on both branches. Reconcile dependency lock, design lab, SW/private cache, workflow and remaining files by content; do not blindly merge or close PRs. GitHub PR-only workflow result empty; push CI result not verified.
+- Application guard now checks canonical active identity and matching role after AAL2, allowing active/on_leave employment. Staging aggregate confirmed all 9 current membership rows had matching active identity at inspection (2 Founder, 2 CEO, 3 Co-Founder, 2 employee). Direct DB role helpers still lack canonical access enforcement; candidate docs/migrations/thg-active-membership-candidate.sql is not applied. Verify RPC dependencies and full negative authorization tests before activation.
+- Step 22 query candidate assumes a single active Founder/CEO, but staging has multiple members per role; explicit recipient selection or approved designated recipient policy is required. Keep disabled.
+- Staging advisors returned 4 grouped finding categories: RLS enabled without policy, anon SECURITY DEFINER execution, authenticated SECURITY DEFINER execution, leaked password protection. Review underlying objects and intent; no advisor remediation claimed.
+- [ ] Complete remaining implementation in sections A–N, in dependency order: security/identity and CI, approval executors and workforce, Connect/office, accounting and marketing, analytics/automation, then full authenticated mobile/desktop acceptance.
+- [ ] Keep main and production untouched. No actual payments, ads, automated security or messaging activation without their required acceptance.
+- [ ] Final acceptance remains blocked; do not mark 30/30 complete or supply a production-ready certification until evidence is recorded.
 These are proposed milestones, not proof of completion; inspect existing modules before adding new code. Payroll calculations must remain gated until approved salary, leave, attendance and statutory rules are validated.
 
 ## Consolidated batch acceptance
