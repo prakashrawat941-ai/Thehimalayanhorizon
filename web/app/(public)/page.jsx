@@ -13,6 +13,7 @@ import { Cover } from '@/components/Cover';
 import { Photo } from '@/components/Photo';
 import { PhotoCredits } from '@/components/PhotoCredits';
 import { HomeSearch } from '@/components/home/HomeSearch';
+import { InstallTravelApp } from '@/components/home/InstallTravelApp';
 import { PLACE_PHOTO, THEME_PHOTO } from '@/lib/photos';
 import { Grid, ItineraryCard, ListingCard, PlaceCard } from '@/components/Blocks';
 import { searchLabels } from '@/lib/searchLabels';
@@ -88,9 +89,11 @@ export default async function Home() {
           {s.image_url ? <Cover url={s.image_url} seed="hero" eager className="rf-hero-img"/>
                 : <Photo name={notePhoto('hero')} lang={lang} eager className="rf-hero-img"/>}
           <div className="wrap rf-hero-in">
+            <p className="rf-brand-kicker">{L('GHUMO PAHAD · UTTARAKHAND','घूमो पहाड़ · उत्तराखंड')}</p>
             <p className="eyebrow">{t('tagline')}</p>
             <h1>{sTitle(s) || L('Real villages. Real people.', 'असली गाँव। असली लोग।')}</h1>
             {sSub(s) ? <p className="rf-hero-sub">{sSub(s)}</p> : null}
+            <div className="rf-hero-actions"><Link className="rf-hero-primary" href="/plan">{L('Plan your journey','अपनी यात्रा बनाएं')}<Icon name="arrow" size={18}/></Link><Link className="rf-hero-secondary" href="/destinations">{L('Explore Uttarakhand','उत्तराखंड खोजें')}</Link></div>
           </div>
         </section>
         <div className="wrap"><HomeSearch lang={lang} labels={searchLabels(tr)} text={searchText}/></div>
@@ -224,6 +227,7 @@ export default async function Home() {
       {!hasHero ? blocks.hero({ id: 'fallback-hero', title: '', title_hi: '' }) : null}
       {rendered}
       {!cmsExtras ? ['season', 'map', 'sample_plan', 'today_rides'].map((k) => extraBlocks[k]({ id: `fixed-${k}`, kind: k })) : null}
+      <div className="wrap"><InstallTravelApp lang={lang}/></div>
       <Culture tr={tr}/>
       <WhyUs tr={tr}/>
       <Seasons tr={tr}/>
