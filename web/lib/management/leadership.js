@@ -1,7 +1,7 @@
-import { WORKSPACES } from './permissions.js';
+import { WORKSPACES, MANAGEMENT_ROLES } from './permissions.js';
 
-// Only these three management roles use the leadership login. `employee` has its own flow.
-export const LEADERSHIP_ROLES = Object.freeze(['founder', 'ceo', 'co_founder']);
+// Corporate sign-in supports every implemented management workspace.
+export const LEADERSHIP_ROLES = MANAGEMENT_ROLES;
 
 /**
  * Where a signed-in user goes after the common leadership login.
