@@ -1,0 +1,42 @@
+# THG — Consolidated Pending Work Register
+Updated: 2 December 2026 | Roadmap position: Step 19 of proposed 30
+Founder instruction: collect unfinished items from earlier steps and complete them together in a consolidated integration and acceptance batch. Do not silently mark pending work complete. Do not defer security gates for features that would otherwise be activated. Continue on the existing working branch; no production changes or main merge without approval.
+
+## A. Earlier steps: identity and foundation (through Step 16)
+- [ ] Reconcile foundation branches, open PRs, existing implementation and CI; preserve approved functionality and remove confirmed duplicates only.
+- [ ] Verify actual deployment and build results; review failed CI and dependency compatibility.
+- [ ] Resolve historical secret remediation and outstanding security advisor findings; review intentional RPC grants, least privilege, RLS and MFA.
+- [ ] Verify employee ID/password login with durable rate limiting (including unknown IDs and direct actions); keep activation disabled until accepted.
+- [ ] Verify actual invitation delivery, claim-code expiry/replay, onboarding profile/password save, completion workflow and all four corporate role routes using signed-in staging sessions.
+- [ ] Establish independent Founder self-card approval policy; no self-issuance before approval.
+- [ ] Complete Digital ID application UI activation only after security gates, Founder approval/rejection and internal verification end-to-end tests.
+- [ ] Complete genuine QR generation, privacy-safe verification and actual PDF download; no public employee lookup or third-party QR service leaking identity.
+- [ ] Verify revocation, invalidation after access changes, duplicate/replay prevention and wallet behavior. Step 14 reported 21/21 SQL fixture checks; Step 15 new verification fixture was blocked; do not count it as passed. Step 16 regression was committed to CI; confirm actual execution logs.
+
+## B. Step 17 — Workforce
+- [ ] Employee record editing via authorized audited operations; retain canonical employees and permanent IDs.
+- [ ] Verify office and department mapping, Founder/CEO full directory and Co-Founder restricted visibility.
+- [ ] Verify actual build, deployment and signed-in search/filters.
+
+## C. Step 18 — Attendance and leave
+- [ ] End-to-end check-in/out, duplicate/concurrent requests, active employee and MFA enforcement; staging migration applied and schema/grant checks verified, not full session acceptance.
+- [ ] Consent-based office geofence, configured coordinates/radius/accuracy and manual fallback; no background tracking.
+- [ ] Leave application, independent CEO/Founder review as appropriate, overlap prevention, cancellation, leave types/balances and holiday calendar.
+- [ ] Monthly attendance reports, Founder/CEO monitoring, correction workflow, overnight shifts, breaks and payroll rules. Elapsed time is not payable hours; do not infer absences or deductions.
+
+## D. Step 19 — Task and daily work
+- [ ] Founder direct assignment (preserve CEO task flow and existing initiative workflow).
+- [ ] Server-enforced active employee validation on assignment, report submission and completion; validate dates and idempotency.
+- [ ] Task priority, progress, formal completion review/return, employee-wise work history and overdue reminders.
+- [ ] Verify real CEO-to-employee assignment, one report per IST day, completion note, cross-account denial, build and signed-in deployment.
+
+## E. Planned remaining roadmap
+20 Salary and payroll; 21 employee performance; 22 THG Connect; 23 village office; 24 roles and permissions; 25 central approvals; 26 finance and investment; 27 marketing/ads/promotions; 28 business management and analytics; 29 automation/notifications/security; 30 full QA and deployment.
+These are proposed milestones, not proof of completion; inspect existing modules before adding new code. Payroll calculations must remain gated until approved salary, leave, attendance and statutory rules are validated.
+
+## Consolidated batch acceptance
+1. Reconcile this register with latest branch/PR/migration ledger and approved specs; resolve duplicate implementations.
+2. Complete outstanding backend and UI modules using canonical records and secure role guards.
+3. Run repeatable staging-only database, unit, integration, browser and negative authorization tests; document actual evidence, failures and retest results.
+4. Verify preview, private caching, MFA, audit logs, secrets, security advisors, mobile usability, and no sample data presented as live.
+5. Provide one consolidated acceptance report and staging preview. Main merge and production activation require explicit approval. A security-dependent feature stays disabled until its own prerequisite tests pass.
