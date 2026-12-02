@@ -32,11 +32,13 @@ export async function setMember(form) {
  try {
   const {db,mfaNeeded}=await requireManagement('founder','/founder/access');
   if (mfaNeeded) return failure(new Error('Two-step verification required.'));
+  const delivery=clean(form,'delivery') || 'email';
+  if (!['email','manual'].includes(delivery)) return failure(new Error('Choose a valid invitation delivery method.'));
   const userId=clean(form,'user_id'),email=clean(form,'email').toLowerCase(),role=clean(form,'role'),office=clean(form,'office'),note=clean(form,'note');
   if ((userId && !uuid(userId)) || (userId && email) || (!userId && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) || !['ceo','co_founder','employee','none'].includes(role) || (role!=='none' && (office.length<1 || office.length>120)) || note.length<1 || note.length>500 || (role==='none' && !userId)) return failure(new Error('Check the person, role, office and 1–500 character reason.'));
   // An invite must really be sent. Without a configured server secret, report failure before any write.
   let inviteAdmin;
-  if (email) {
+  if (email && delivery === 'email') {
     if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return failure(new Error('Email invitations are unavailable. Configure the server invitation key.'));
     inviteAdmin=adminClient(SUPABASE_URL,process.env.SUPABASE_SERVICE_ROLE_KEY,{ auth:{ persistSession:false,autoRefreshToken:false } });
   }
@@ -45,7 +47,8 @@ export async function setMember(form) {
   if (email) {
     // Existing confirmed accounts receive a role directly; newly invited accounts get a pending record.
     const { data: pending,error: lookupError }=await db.rpc('management_invitation_pending',{ p_email:email });
-    if (lookupError) return failure(lookupError);
+    if (lookupError) return failure(new Error('Access was recorded, but invitation status could not be checked. Review the directory before retrying.'));
+    if (delivery === 'manual') return {ok:true, invitationPending:Boolean(pending), delivery:'manual'};
     if (pending) {
       const siteOrigin = process.env.VERCEL_ENV === 'preview'
         ? (process.env.VERCEL_URL && `https://${process.env.VERCEL_URL}`)
@@ -57,8 +60,9 @@ export async function setMember(form) {
         const auth = adminClient(SUPABASE_URL, SUPABASE_KEY, { auth: { flowType: 'implicit', persistSession: false, autoRefreshToken: false } }).auth;
         ({ error: deliveryError } = await auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: redirectTo } }));
       }
-      if (deliveryError) return failure(new Error('Invitation was recorded, but email delivery failed. Retry the invite.'));
+      if (deliveryError) return failure(new Error('Invitation was recorded, but email delivery failed. Retry the invite or use manual sharing.'));
     }
+    return {ok:true, invitationPending:Boolean(pending), delivery:pending?'email':'assigned'};
   }
   return { ok:true };
  } catch(e) { return failure(e); }

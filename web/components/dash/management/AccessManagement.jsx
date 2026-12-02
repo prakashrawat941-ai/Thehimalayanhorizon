@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { Panel, Tag } from '../parts';
 import { DashEmpty, DashNotConnected } from '../DashStates';
 import { NoteDialog } from './NoteDialog';
+import { DashboardCreator } from './DashboardCreator';
 import { ROLE_LABELS, ROLE_TONE, initials, tr } from './ui';
 
 const ASSIGNABLE = ['ceo', 'co_founder', 'employee'];
@@ -14,7 +15,7 @@ const ASSIGNABLE = ['ceo', 'co_founder', 'employee'];
  * Founder-only, MFA-checked, audited server action. role 'none' removes management access.
  * The Founder's own row and admin rows (owner-set) are never editable here.
  */
-export function AccessManagement({ lang, members, currentUserId, setMember = null, connected = true }) {
+export function AccessManagement({ lang, members, currentUserId, setMember = null, connected = true, emailAvailable = false }) {
   const L = tr(lang);
   const router = useRouter();
   const [edit, setEdit] = useState(null); // member userId | 'new'
@@ -33,7 +34,7 @@ export function AccessManagement({ lang, members, currentUserId, setMember = nul
     <>
       <div className="ds-head"><div className="grow"><h1>{L('Access management', 'एक्सेस प्रबंधन')}</h1>
         <p className="muted">{L('Who can open which dashboard.', 'कौन सा डैशबोर्ड कौन खोल सकता है।')}</p></div>
-        {setMember ? <button type="button" className="btn" onClick={() => setEdit('new')}>{L('+ Add person', '+ व्यक्ति जोड़ें')}</button> : null}
+        {setMember ? <button type="button" className="btn" onClick={() => setEdit('new')}>{L('+ Create dashboard', '+ डैशबोर्ड बनाएं')}</button> : null}
       </div>
       {rules}
       {!connected ? <DashNotConnected title={L('Not connected yet', 'अभी जुड़ा नहीं')} text={L('The team list appears once management access is live.', 'मैनेजमेंट एक्सेस चालू होते ही टीम की सूची दिखेगी।')} />
@@ -59,7 +60,8 @@ export function AccessManagement({ lang, members, currentUserId, setMember = nul
                 </article>))}</div>
             </Panel>
           )}
-      {edit ? (
+      {edit === 'new' ? <DashboardCreator lang={lang} action={setMember} emailAvailable={emailAvailable} onCancel={()=>setEdit(null)}/> : null}
+      {target ? (
         <NoteDialog
           title={target ? L('Change access', 'एक्सेस बदलें') : L('Add a person', 'व्यक्ति जोड़ें')}
           subtitle={target ? `${target.name} · ${L(...(ROLE_LABELS[target.role] || [target.role, target.role]))}` : L('They get an invite and must set up two-step verification first.', 'उन्हें न्योता मिलेगा और पहले दो-चरण सत्यापन सेट करना होगा।')}

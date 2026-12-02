@@ -14,7 +14,7 @@ export default async function FounderAccess() {
   if (admins.error) return <DashError title={L('Couldn’t load this', 'यह लोड नहीं हुआ')} text={L('Check your connection and try again. Nothing was changed.', 'कनेक्शन जाँचकर फिर कोशिश करें। कुछ नहीं बदला गया।')} retry={L('Try again', 'फिर कोशिश करें')} />;
   return (
     <>
-      <AccessManagement lang={lang} members={admins.data} currentUserId={user.id} setMember={setMember} />
+      <AccessManagement lang={lang} members={admins.data} currentUserId={user.id} setMember={setMember} emailAvailable={Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY)} />
     </>
   );
 }
