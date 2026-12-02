@@ -17,6 +17,41 @@ import { PLACE_PHOTO, THEME_PHOTO } from '@/lib/photos';
 import { Grid, ItineraryCard, ListingCard, PlaceCard } from '@/components/Blocks';
 import { searchLabels } from '@/lib/searchLabels';
 import './public-refresh.css';
+import './ghumo-home.css';
+import { HeroMotion, MonthPicker, StoryPicker } from '@/components/home/GhumoInteractive';
+import { ContactForm } from '@/app/contact/ContactForm';
+import { getReviews } from '@/lib/data';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+function uploaded(name, fallback) {
+    return existsSync(join(process.cwd(), 'public', 'img', 'ghumo-home', name + '.webp')) ? '/img/ghumo-home/' + name + '.webp' : fallback;
+}
+async function GoogleReviews({ settings, L }) {
+    const key = process.env.GOOGLE_PLACES_API_KEY;
+    const id = process.env.GOOGLE_BUSINESS_PLACE_ID || settings.google_reviews?.place_id;
+    let data = null;
+    if (key && typeof id === 'string' && /^[A-Za-z0-9_-]+$/.test(id)) {
+        try {
+            const r = await fetch('https://places.googleapis.com/v1/places/' + encodeURIComponent(id), {
+                headers: {'X-Goog-Api-Key': key, 'X-Goog-FieldMask': 'rating,userRatingCount,reviews,googleMapsUri'},
+                cache: 'no-store', signal: AbortSignal.timeout(5000)
+            });
+            if (r.ok) data = await r.json();
+        } catch { /* show honest empty state */ }
+    }
+    const safeUrl = (v) => typeof v === 'string' && /^https:\/\//.test(v) ? v : null;
+    return <section className="wrap rf-sec gp-reviews" id="customer-reviews"><h2>{L('Google Customer Reviews','गूगल ग्राहक समीक्षाएँ')}</h2>
+      <p>{L('Real journeys. Real stories.','असली यात्राएँ। असली कहानियाँ।')}</p>
+      {data && Number.isFinite(data.rating) ? <><p><strong>{data.rating} / 5</strong> · {data.userRatingCount ?? 0} Google {L('ratings','रेटिंग')}</p>
+        <div className="gp-review-grid">{(data.reviews || []).map((r,i) => <article key={r.name || i}>
+          <strong>{safeUrl(r.authorAttribution?.uri) ? <a href={r.authorAttribution.uri} rel="noopener noreferrer" target="_blank">{r.authorAttribution.displayName}</a> : r.authorAttribution?.displayName || 'Google user'}</strong>
+          <p>{r.rating} / 5 · {r.relativePublishTimeDescription}</p><p>{r.text?.text || r.originalText?.text || ''}</p><small>Google Maps</small>
+        </article>)}</div></> : <p className="rf-soft">{L('Google reviews are not available yet.','गूगल समीक्षाएँ अभी उपलब्ध नहीं हैं।')}</p>}
+      {safeUrl(data?.googleMapsUri) ? <a className="rf-more" href={data.googleMapsUri} target="_blank" rel="noopener noreferrer">{L('View on Google Maps','गूगल मैप्स पर देखें')}</a> : null}
+    </section>;
+}
+
 
 // Old database links used "#/x"; the new site uses real paths.
 const LEGACY_PATHS = { stays: '/homestays', tours: '/village-tours', explore: '/destinations', 'partner/join': '/partner/join', cabs: '/cab' };
@@ -85,16 +120,21 @@ export default async function Home() {
     const blocks = {
         hero: (s) => (<div key={s.id}>
         <section className="rf-hero">
-          {s.image_url ? <Cover url={s.image_url} seed="hero" eager className="rf-hero-img"/>
-                : <Photo name={notePhoto('hero')} lang={lang} eager className="rf-hero-img"/>}
+          <HeroMotion slides={[
+            {src: uploaded('himalaya', s.image_url || '/img/commons/hero.webp'), label:L('The Himalayas','हिमालय')},
+            {src: uploaded('almora','/img/commons/almora.webp'), label:'Almora'},
+            {src: uploaded('mukteshwar',null),label:'Mukteshwar'},
+            {src: uploaded('ranikhet',null),label:'Ranikhet'},
+            {src: uploaded('river',null),label:L('Himalayan valley','हिमालय की घाटी')}
+          ].filter(x=>x.src)} pauseLabel={L('Pause slideshow','स्लाइड रोकें')} playLabel={L('Play slideshow','स्लाइड चलाएँ')}/>
           <div className="wrap rf-hero-in">
             <p className="eyebrow">{t('tagline')}</p>
-            <h1>{sTitle(s) || L('Real villages. Real people.', 'असली गाँव। असली लोग।')}</h1>
+            <h1>{L('Explore Uttarakhand','उत्तराखंड घूमिए')}<br/><em>{L('with Ghumo Pahad','घूमो पहाड़ के साथ')}</em></h1>
             {sSub(s) ? <p className="rf-hero-sub">{sSub(s)}</p> : null}
           </div>
         </section>
         <div className="wrap"><HomeSearch lang={lang} labels={searchLabels(tr)} text={searchText}/></div>
-        {!cmsExtras ? <TrustStrip L={L}/> : null}
+        <TrustStrip L={L}/>
         <Services tr={tr}/>
       </div>),
         themes: async (s) => {
@@ -141,10 +181,10 @@ export default async function Home() {
         </section>);
         },
         itineraries: async (s) => {
-            const list = (await getItineraries()).slice(0, 6);
+            const list = (await getItineraries()).slice(0, 5);
             return (<section className="wrap rf-sec" key={s.id}>
-          <Head title={sTitle(s)} note={sSub(s)} link="/itineraries" label={cta(s)}/>
-          {list.length ? <Grid>{list.map((it) => <ItineraryCard key={it.id} it={it} tr={tr}/>)}</Grid> : <p className="rf-soft">{t('coming_soon')}</p>}
+          <Head title={L("Top 5 Travel Packages","शीर्ष 5 यात्रा पैकेज")} note={sSub(s)} link="/itineraries" label={cta(s)}/>
+          {list.length ? <Grid cls="gp-packages">{list.map((it) => <ItineraryCard key={it.id} it={it} tr={tr}/>)}</Grid> : <p className="rf-soft">{t('coming_soon')}</p>}
         </section>);
         },
         stays: (s) => listingBlock(s, 'homestay', '/homestays'),
@@ -179,7 +219,7 @@ export default async function Home() {
             </ol>
             <Link className="btn btn-light" href={href(s.cta_url, '/cab')}>{cta(s, t('cabs'))}<Icon name="arrow" size={16}/></Link>
           </div>
-          <div className="rf-cab-seats" aria-hidden="true"><i/><i className="gap"/><i className="drv"/><i className="sel"/><i/><i className="sel"/><i/><i className="gap"/><i/></div>
+          <div className="gp-cab-photo" aria-hidden="true"/>
         </div>
       </section>),
         partner_cta: (s) => (<section className="wrap rf-sec" key={s.id}>
@@ -215,30 +255,38 @@ export default async function Home() {
         sample_plan: (s) => <SamplePlan key={s.id} it={itineraries[0] || null} L={L} pick={pick} lang={lang} eyebrow={sTitle(s)} note={sSub(s)}/>,
         today_rides: (s) => <TodayRides key={s.id} rides={rides} L={L} lang={lang} pick={pick} inr={inr} title={sTitle(s)} note={sSub(s)}/>,
     };
-    if (cmsExtras) Object.assign(blocks, extraBlocks);
-    const rendered = await Promise.all(sections.map(async (s) => (blocks[s.kind] ? blocks[s.kind](s) : null)));
+    const first = (kind) => sections.find(s=>s.kind===kind) || {id:'ghumo-'+kind,kind,title:'',title_hi:''};
+    const visible = locations.filter(l=>l.kind!=='transport_hub' && !hiddenHome.includes(l.id));
+    const storyPlaces = visible.slice(0,8);
+    const approved = await Promise.all(storyPlaces.map(l=>getReviews(l.id)));
+    const stories = storyPlaces.map((l,i)=>({slug:l.slug,name:pick(l,'name'),summary:pick(l,'summary'),reviews:approved[i].filter(r=>r.body).slice(0,3).map(r=>({id:r.id,body:r.body}))}));
+    const months = Array.from({length:12},(_,i)=>visible.filter(l=>goodIn(l.best_season,i+1)).slice(0,6).map(l=>({slug:l.slug,name:pick(l,'name'),summary:pick(l,'summary')})));
     const contact = settings.contact || {};
-    const hasHero = sections.some((s) => s.kind === 'hero');
-    ['thali', 'aipan', 'doli', 'bells', 'aipanPlate', 'walk', 'spring', 'summer', 'monsoon', 'autumn', 'winter', 'kumaon'].forEach(notePhoto);
-    return (<div className="home rf-home">
-      {!hasHero ? blocks.hero({ id: 'fallback-hero', title: '', title_hi: '' }) : null}
-      {rendered}
-      {!cmsExtras ? ['season', 'map', 'sample_plan', 'today_rides'].map((k) => extraBlocks[k]({ id: `fixed-${k}`, kind: k })) : null}
+    const contactText = {
+        name:t('name'),email:t('email'),phone:t('phone'),your_message:t('your_message'),send_message:t('send_message'),
+        message_sent:t('message_sent'),contact_unavailable:t('contact_unavailable'),loading:t('loading'),
+        err_name:L('Please enter your name.','कृपया नाम लिखें।'),err_email:L('Enter a valid email.','सही ईमेल लिखें।'),
+        err_phone:L('Check the phone number.','फ़ोन नंबर जाँचें।'),err_message:L('Write at least five characters.','कम से कम पाँच अक्षर लिखें।'),
+        err_rate:L('Try again in a few minutes.','कुछ मिनट बाद कोशिश करें।'),err_server:t('error')
+    };
+    const ordered = await Promise.all(['itineraries','destinations','villages','stays','workspaces'].map(k=>blocks[k](first(k))));
+    ['hero','almora','village','workBalcony','thali','aipan','doli','bells','aipanPlate','walk'].forEach(notePhoto);
+    return (<div className="home rf-home gp-home">
+      {blocks.hero(first('hero'))}
+      <section className="wrap rf-sec" id="pahad-stories"><Head title={L('Pahad Stories','पहाड़ की कहानियाँ')} note={L('Explore published destination guides and approved traveller experiences by location.','जगह के अनुसार प्रकाशित जानकारी और मंज़ूर यात्री अनुभव देखें।')}/>
+        <StoryPicker places={stories} lang={lang}/></section>
+      {ordered}
       <Culture tr={tr}/>
-      <WhyUs tr={tr}/>
-      <Seasons tr={tr}/>
-      <section className="wrap rf-sec">
-        <div className="rf-closing">
-          <Photo name="kumaon" lang={lang} alt=""/>
-          <div><p className="eyebrow">{t('cta_eyebrow')}</p><h2>{t('cta_h')}</h2><p>{t('cta_text')}</p></div>
-          <Link className="btn btn-lg btn-light" href={signedIn ? '/plan' : '/login?next=/plan'}>{t('plan_your_trip')}<Icon name="arrow" size={16}/></Link>
-        </div>
-      </section>
+      {blocks.cabs(first('cabs'))}
+      {extraBlocks.today_rides(first('today_rides'))}
       <PhotoCredits names={[...used]} L={L}/>
-      <WhatsAppButton number={contact.whatsapp} labels={{ button: 'WhatsApp', title: L('Chat with us', 'हमसे बात करें'), sub: L('Opens WhatsApp with a message ready.', 'WhatsApp में तैयार मैसेज के साथ खुलेगा।') }}
-        messages={[L('Hi! I want to plan a trip.', 'नमस्ते! मुझे ट्रिप प्लान करनी है।'), L('Hi! I want to book a homestay.', 'नमस्ते! मुझे होमस्टे बुक करना है।'), L('Hi! I need help with a cab booking.', 'नमस्ते! कैब बुकिंग में मदद चाहिए।'), L('Hi! I want to list my homestay.', 'नमस्ते! मुझे अपना होमस्टे लिस्ट करना है।')]}/>
+      <section className="wrap rf-sec" id="monthly-destinations"><Head title={L('12 Months · 12 Himalayan Experiences','12 महीने · हिमालय के अनुभव')} note={L('Choose your month. Check weather and road conditions before travel.','महीना चुनें। यात्रा से पहले मौसम और सड़क की स्थिति जाँचें।')}/><MonthPicker initial={month} months={months} lang={lang}/></section>
+      <section className="wrap rf-sec gp-contact" id="trip-queries"><Head title={L('Trip Queries & Suggestions','यात्रा के सवाल और सुझाव')} note={L('Tell us about your next journey.','अपनी अगली यात्रा के बारे में बताइए।')}/><ContactForm text={contactText} lang={lang}/></section>
+      <GoogleReviews settings={settings} L={L}/>
+      <WhatsAppButton number={contact.whatsapp} labels={{button:'WhatsApp',title:L('Chat with us','हमसे बात करें'),sub:L('Opens WhatsApp','व्हाट्सऐप खोलें')}} messages={[L('Hi! I want to plan a trip.','नमस्ते! मुझे ट्रिप प्लान करनी है।')]}/>
     </div>);
 }
+
 function Services({ tr }) {
     const { L } = tr;
     const item = (link, ic, tone, title) => (<Link href={link} key={link}><i className={`rf-tone-${tone}`}><Icon name={ic} size={26}/></i>{title}</Link>);
@@ -246,7 +294,7 @@ function Services({ tr }) {
       {item('/cab', 'car', 'blue', L('Instant Cab', 'इंस्टेंट कैब'))}
       {item('/plan', 'map', 'green', L('Trip Planner', 'ट्रिप प्लानर'))}
       {item('/homestays', 'house', 'amber', L('Homestays', 'होमस्टे'))}
-      {item('/workspaces', 'desk', 'violet', L('Workations', 'वर्केशन'))}
+      {item('/itineraries', 'mountain', 'blue', L('Packages', 'पैकेज'))}
     </nav>);
 }
 function Culture({ tr }) {
@@ -261,7 +309,7 @@ function Culture({ tr }) {
     ];
     return (<section className="wrap rf-sec">
       <Head eyebrow={t('culture_eyebrow')} title={t('culture_h')} link="/village-tours" label={t('culture_btn')}/>
-      <div className="rf-culture">
+      <div className="gp-culture-banner">{uploaded("culture",null) ? <img src={uploaded("culture",null)} alt="Uttarakhand Culture and Tradition" loading="lazy"/> : <><Photo name="doli" lang={lang}/><Photo name="thali" lang={lang}/><Photo name="aipanPlate" lang={lang}/></>}</div><div className="rf-culture">
         {cards.map(([p, title, sub]) => <Tile key={p} link="/village-tours" photo={p} lang={lang} title={title} sub={sub}/>)}
       </div>
     </section>);

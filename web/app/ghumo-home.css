@@ -1,0 +1,32 @@
+/* Homepage-only premium blue and white; shared management layouts untouched. */
+.gp-home{--green:#1755a6;--rf-blue:#1755a6;--rf-blue-2:#123e75;--ink:#10253f;--muted:#53657a;background:#fff;color:var(--ink);padding-bottom:32px}
+.gp-home .rf-sec{margin-top:clamp(22px,4vw,44px)}
+.gp-home .rf-hero{min-height:clamp(280px,45vw,510px);align-items:center;background:#123e75}
+.gp-home .rf-hero::after{background:linear-gradient(90deg,rgba(5,25,55,.72),rgba(5,25,55,.12));pointer-events:none}
+.gp-home .rf-hero-in{padding:40px 0 80px}.gp-home .rf-hero h1{max-width:22ch;font-weight:700}.gp-home .rf-hero h1 em{color:#ffdc42;font-size:.75em}
+.gp-slides,.gp-slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 58%}
+.gp-slides img{opacity:0;transition:opacity 1s ease;transform:scale(1.05)}
+.gp-slides img.is-active{opacity:1;animation:gp-zoom 7s ease-out both}
+@keyframes gp-zoom{from{transform:scale(1.01)}to{transform:scale(1.08)}}
+.gp-slide-controls{position:absolute;z-index:3;right:16px;bottom:62px;display:flex;gap:5px}
+.gp-slide-controls button{border:1px solid white;border-radius:50%;background:#10253fcc;color:white;width:34px;height:34px;cursor:pointer}.gp-slide-controls button[aria-pressed=true]{background:#ffdc42;color:#10253f}
+.gp-home .rf-svc{max-width:none;gap:10px}.gp-home .rf-svc a{background:#f1f6fc;border:1px solid #dce7f4;border-radius:16px;padding:10px 4px;color:#153e72}.gp-home .rf-svc i{background:#e1edfc;color:#1755a6}
+.gp-home .rf-band{background:#eef5fc;margin-top:30px;padding:24px 0}
+.gp-home .rf-split-img{overflow:hidden;border-radius:22px}
+.gp-packages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.gp-packages .card{min-width:0}
+.gp-culture-banner{display:flex;overflow:hidden;border-radius:20px;margin-bottom:12px;background:#e7edf5;aspect-ratio:16/9}
+.gp-culture-banner img{min-width:0;flex:1;width:100%;object-fit:cover}
+.gp-home .rf-cab{background:linear-gradient(110deg,#dceeff,#eff6ff);color:#10253f;overflow:hidden}.gp-home .rf-cab h2,.gp-home .rf-cab .eyebrow{color:#123e75}.gp-home .rf-cab .btn{background:#1755a6;color:#fff}
+.gp-cab-photo{min-height:190px;background:url('/img/cab/road-hero-1200.webp') center/cover;border-radius:16px}
+.gp-months,.gp-story-controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.gp-months button,.gp-story-controls button,.gp-story-controls select{min-height:44px;border:1px solid #b9cde5;border-radius:10px;background:white;color:#153e72;padding:8px 13px;font:inherit;cursor:pointer}
+.gp-months button[aria-pressed=true],.gp-story-controls button[aria-pressed=true]{background:#1755a6;color:#fff}
+.gp-story-grid,.gp-month-results,.gp-review-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.gp-story-grid article,.gp-month-results a,.gp-review-grid article{border:1px solid #dce7f4;background:#f4f8fd;padding:14px;border-radius:14px;color:#10253f;overflow-wrap:anywhere}.gp-month-results a{display:grid;gap:6px;text-decoration:none}
+.gp-contact .stack{max-width:760px;background:#f4f8fd;padding:20px;border-radius:18px}.gp-reviews{margin-bottom:20px}
+.gp-topbar{background:#0b2545!important;color:#fff}.gp-topbar .brand-name,.gp-topbar .brand-sub,.gp-topbar .topnav a,.gp-topbar .text-link,.gp-topbar .icon-link{color:#fff}.gp-topbar .brand-name{color:#ffdc42}.gp-topbar .logo-mark{border-radius:50%;object-fit:cover}
+.gp-footer-extra{display:none}body:has(.gp-home) .footer{background:#0b2545;color:#fff}body:has(.gp-home) .footer a,body:has(.gp-home) .footer strong,body:has(.gp-home) .footer small,body:has(.gp-home) .footer .muted{color:#fff}body:has(.gp-home) .gp-footer-extra{display:block;padding:16px 0;border-top:1px solid #8297b1}.gp-social{display:flex;flex-wrap:wrap;gap:14px;padding:10px 0}
+body:has(.gp-home) .tabbar a.active{color:#1755a6}
+@media(max-width:800px){.gp-packages{grid-template-columns:repeat(2,minmax(0,1fr))}.gp-story-grid,.gp-month-results,.gp-review-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gp-home .rf-hero-in{padding-bottom:78px}.gp-home .rf-cab{display:grid}.gp-home .rf-svc{gap:5px}}
+@media(max-width:440px){.gp-story-grid,.gp-month-results,.gp-review-grid{grid-template-columns:1fr}.gp-home .rf-hero-in{padding-left:16px;padding-right:16px}.gp-home .rf-svc a{font-size:.75rem}.gp-slide-controls{bottom:44px}}
+@media(prefers-reduced-motion:reduce){.gp-slides img{animation:none!important;transition:none!important}}

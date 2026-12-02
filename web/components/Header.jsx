@@ -7,17 +7,19 @@ import { NotificationBell } from './NotificationBell';
 const isActive = (path, href) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/'));
 export function Header({ lang, labels, roles, brandName, brandSub }) {
     const path = usePathname() || '/';
+    const home = path === '/';
     const nav = [
         ['/', labels.home, null],
         ['/cab', labels.nav_cab, 'car'],
         ['/plan', labels.nav_planner, 'map'],
         ['/villages', labels.nav_villages, 'mountain'],
+        ...(path === '/' ? [['/itineraries',lang==='hi'?'पैकेज':'Packages',null],['/homestays',lang==='hi'?'होमस्टे':'Homestays',null]] : []),
     ];
-    return (<header className={isActive(path, '/cab') ? 'topbar cab-topbar' : 'topbar'}>
+    return (<header className={isActive(path, '/cab') ? 'topbar cab-topbar' : home ? 'topbar gp-topbar' : 'topbar'}>
       <Link className="brand" href="/">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="logo-mark" src="/img/brand/mark.png" alt="" width={44} height={42}/>
-        <span className="brand-text"><span className="brand-name">{brandName}</span><span className="brand-sub">{brandSub}</span></span>
+        <img className="logo-mark" src={home ? "/img/ghumo-home/logo.webp" : "/img/brand/mark.png"} onError={e=>{if(!e.currentTarget.src.endsWith("/img/brand/mark.png")) e.currentTarget.src="/img/brand/mark.png";}} alt="" width={44} height={42}/>
+        <span className="brand-text"><span className="brand-name">{home ? 'Ghumo Pahad' : brandName}</span><span className="brand-sub">{home ? 'Powered by The Himalayas Group' : brandSub}</span></span>
       </Link>
       <nav className="topnav" aria-label="Main">
         {nav.map(([href, label, ic]) => (<Link key={href} href={href} className={isActive(path, href) ? 'active' : undefined} aria-current={isActive(path, href) ? 'page' : undefined}>
