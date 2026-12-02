@@ -36,7 +36,7 @@ grant execute on function public.employee_login_reserve_attempt(text) to service
 -- Bounded cleanup operation; scheduling and retention acceptance still required.
 create index employee_login_rate_window_expiry on public.employee_login_rate_windows(window_start);
 create function public.employee_login_purge_expired() returns integer
-language plpgsql security invoker set search_path='' as $
+language plpgsql security invoker set search_path='' as $cleanup$
 declare removed integer;
 begin
  with expired as (
@@ -48,7 +48,7 @@ begin
  where w.bucket=e.bucket and w.window_start=e.window_start;
  get diagnostics removed=row_count;
  return removed;
-end $;
+end $cleanup$;
 revoke all on function public.employee_login_purge_expired() from public,anon,authenticated;
 grant execute on function public.employee_login_purge_expired() to service_role;
 -- Schedule a trusted service-only retention job after staging tests. Do not expose it to a browser.
