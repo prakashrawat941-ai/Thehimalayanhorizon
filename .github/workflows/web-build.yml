@@ -38,6 +38,8 @@ jobs:
         run: node ../tests/web/leadership-routing.mjs
       - name: Payroll preview arithmetic regression
         run: node ../tests/web/payroll-preview.mjs
+      - name: Workforce activity summary regression
+        run: node ../tests/web/activity-summary.mjs
       - name: Require staging configuration
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.THH_STAGING_SUPABASE_URL }}
