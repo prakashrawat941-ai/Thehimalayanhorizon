@@ -120,6 +120,13 @@ These are proposed milestones, not proof of completion; inspect existing modules
 - [ ] Complete #43 design lab/dependency integration without replacing current UI or lock; reconcile remaining PRs by content and verify CI. Do not close or merge blindly.
 - [ ] Apply canonical DB access migration only after isolated regression and review. Employee login, Digital ID QR/PDF, claims, advisor review and signed-in acceptance remain open. No production or database writes in this checkpoint.
 
+## Step 30 — Batch A identity checkpoint (partial)
+- Employee ID login now re-reads the canonical employee after password authentication and rejects changed, revoked, inactive or mismatched identity before redirect. Existing login flag remains gated; durable abuse controls including unknown IDs and authenticated acceptance remain unimplemented/unverified.
+- Digital ID application now offers a new request after permanent invalidation (new independent approval required, not reactivation) and resets stale submission state on changed server status.
+- Wallet now rechecks current issuance and reference, invokes the browser print dialog and uses a print-specific card layout with verification timestamp; Save as PDF depends on browser availability. No server-generated PDF, QR verification or public ID endpoint. Browser acceptance and mobile print behavior not verified.
+- Staging catalog confirmed no anonymous EXECUTE on management_role, require_member, attendance_checkout and four Digital ID RPCs; authenticated EXECUTE is allowed for the public RPCs and management_role, not require_member. These catalog checks are not end-to-end authorization tests. Canonical DB access helper candidate remains unapplied pending regression.
+- [ ] Complete trusted distributed login rate limiting, direct RPC active-role enforcement, internal privacy-safe QR design, actual signed-in tests, CI and preview checks. Keep activation disabled until acceptance. No database or production writes in this checkpoint.
+
 ## Consolidated batch acceptance
 1. Reconcile this register with latest branch/PR/migration ledger and approved specs; resolve duplicate implementations.
 2. Complete outstanding backend and UI modules using canonical records and secure role guards.
