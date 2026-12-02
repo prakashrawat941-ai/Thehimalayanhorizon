@@ -11,13 +11,14 @@ create table private.digital_id_issuances (
   identity_snapshot jsonb not null,
   issued_by uuid not null references auth.users(id),
   issued_at timestamptz not null default now(),
+  invalidated_at timestamptz,
   revoked_at timestamptz,
   revoked_by uuid references auth.users(id),
   revoke_reason text,
   check ((revoked_at is null and revoked_by is null and revoke_reason is null) or
          (revoked_at is not null and revoked_by is not null and length(trim(revoke_reason)) between 3 and 500))
 );
-create unique index digital_id_one_unrevoked on private.digital_id_issuances(employee_id) where revoked_at is null;
+create unique index digital_id_one_unrevoked on private.digital_id_issuances(employee_id) where revoked_at is null and invalidated_at is null;
 alter table private.digital_id_issuances enable row level security;
 revoke all on private.digital_id_issuances from public,anon,authenticated;
 
@@ -42,7 +43,7 @@ begin
    for update;
  if not found then raise exception 'Active employee identity required' using errcode='42501'; end if;
  if new.payload is distinct from private.digital_id_snapshot(e) then raise exception 'Identity changed; refresh before applying'; end if;
- if exists(select from private.digital_id_issuances where employee_id=e.id and revoked_at is null)
+ if exists(select from private.digital_id_issuances where employee_id=e.id and revoked_at is null and invalidated_at is null)
  or exists(select from public.approval_requests where category='digital_id' and resource_id=e.id
    and status in ('pending_ceo','pending_founder','approved','applying','revision_required','failed'))
  then raise exception 'Existing Digital ID request or card'; end if;
@@ -101,12 +102,12 @@ begin
  select * into i from private.digital_id_issuances where employee_id=e.id and subject_user=auth.uid()
  order by issued_at desc,id desc limit 1;
  if e.access_status<>'active' or e.employment_status not in ('active','on_leave') then return jsonb_build_object('status','unavailable'); end if;
- if i.id is not null and i.revoked_at is null then
+ if i.id is not null and i.revoked_at is null and i.invalidated_at is null then
    if i.identity_snapshot is distinct from private.digital_id_snapshot(e) then return jsonb_build_object('status','invalidated'); end if;
-   return jsonb_build_object('status','issued','issuedAt',i.issued_at,'approvalId',a.public_id);
+   return jsonb_build_object('status','issued','issuedAt',i.issued_at,'approvalId',(select public_id from public.approval_requests where id=i.approval_id));
  end if;
  if a.id is not null and (i.id is null or a.id<>i.approval_id) then return jsonb_build_object('status',a.status,'approvalId',a.public_id); end if;
- if i.id is not null then return jsonb_build_object('status','revoked'); end if;
+ if i.id is not null then return jsonb_build_object('status',case when i.revoked_at is not null then 'revoked' else 'invalidated' end); end if;
  return jsonb_build_object('status','not_requested');
 end $$;
 
@@ -126,3 +127,24 @@ end $$;
 revoke all on function private.digital_id_validate_request(),private.digital_id_issue_on_apply() from public,anon,authenticated;
 revoke all on function public.digital_id_apply(text),public.my_digital_id(),public.digital_id_revoke(uuid,text) from public,anon,authenticated;
 grant execute on function public.digital_id_apply(text),public.my_digital_id(),public.digital_id_revoke(uuid,text) to authenticated;
+
+-- Invalidation is permanent; restoring access or reverting an identity edit cannot revive a card.
+create function private.digital_id_invalidate_employee() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare i private.digital_id_issuances;
+begin
+ if new.user_id is distinct from old.user_id or new.access_status <> 'active'
+ or new.employment_status not in ('active','on_leave')
+ or private.digital_id_snapshot(new) is distinct from private.digital_id_snapshot(old) then
+   for i in update private.digital_id_issuances set invalidated_at=now()
+     where employee_id=new.id and invalidated_at is null and revoked_at is null returning *
+   loop
+     perform private.audit_event('digital_id_invalidated','digital_id_issuances',i.id::text,null,
+       jsonb_build_object('employeeId',i.employee_id,'invalidatedAt',i.invalidated_at));
+   end loop;
+ end if;
+ return new;
+end $$;
+revoke all on function private.digital_id_invalidate_employee() from public,anon,authenticated;
+create trigger digital_id_invalidate_employee after update on public.employees
+for each row execute function private.digital_id_invalidate_employee();
