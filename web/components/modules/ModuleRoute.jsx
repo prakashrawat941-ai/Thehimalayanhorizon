@@ -125,6 +125,7 @@ export async function ModuleRoute({ role, moduleKey }) {
     moduleKey==='growth' && ['founder','co_founder'].includes(role) ? loadMarketingRequests(db,role) : null
   ]);
   return <>
+    {moduleKey==='workforce' && process.env.THG_HOLIDAY_CALENDAR==='enabled' && <a className="btn btn-ghost" href="/management/holidays">{lang==='hi'?'कंपनी अवकाश कैलेंडर':'Company holiday calendar'}</a>}
     {directory && <WorkforceDirectory directory={directory} role={role} lang={lang}/>}
     {officeDirectory && <VillageOfficeDirectory directory={officeDirectory} role={role} lang={lang}/>}
     {activitySummary && <ActivitySummary summary={activitySummary} lang={lang}/>}
