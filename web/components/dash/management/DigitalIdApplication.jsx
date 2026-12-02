@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState, useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { browserDb } from '@/lib/supabase/client';
 
@@ -16,7 +16,7 @@ const STATES = {
   withdrawn:['Withdrawn','वापस लिया गया'],
   failed:['Issuance failed','कार्ड जारी नहीं हुआ'],
   revoked:['Revoked','रद्द'],
-  invalidated:['Identity changed — contact Founder','पहचान बदली — संस्थापक से संपर्क करें'],
+  invalidated:['Identity changed — new approval required','पहचान बदली — नया अनुमोदन आवश्यक'],
   unavailable:['Unavailable','उपलब्ध नहीं'],
 };
 
@@ -28,8 +28,10 @@ export function DigitalIdApplication({ state, lang, role }) {
   const idempotency=useRef(null);
   const router=useRouter();
   const status=state?.status;
+  // A refreshed server record is authoritative, including a changed approval status.
+  useEffect(()=>{setSubmitted(false);setError('');idempotency.current=null;},[status,state?.approvalId]);
   const label=Object.hasOwn(STATES,status)?L(...STATES[status]):L('Service unavailable','सेवा उपलब्ध नहीं');
-  const canApply=['not_requested','rejected','withdrawn','revoked'].includes(status)&&role!=='founder'&&!submitted;
+  const canApply=['not_requested','rejected','withdrawn','revoked','invalidated'].includes(status)&&role!=='founder'&&!submitted;
   function submit(){
     if(!canApply||busy)return;
     setError('');
