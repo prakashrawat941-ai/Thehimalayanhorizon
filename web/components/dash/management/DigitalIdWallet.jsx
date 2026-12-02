@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
+import { digitalIdQr } from '@/lib/management/digital-id-qr.mjs';
 import { checkOwnDigitalId } from '@/app/(management)/management/digital-id-actions';
 
 export function DigitalIdWallet({ identity, reference, lang, initialStatus }) {
@@ -33,6 +34,8 @@ export function DigitalIdWallet({ identity, reference, lang, initialStatus }) {
      <p style={{fontWeight:700}}>THE HIMALAYAS GROUP</p>
      <p>{L('ISSUED CORPORATE ID — INTERNAL USE','जारी कॉर्पोरेट आईडी — आंतरिक उपयोग')}</p>
      <dl><dt>{L('Name','नाम')}</dt><dd>{identity.full_name}</dd><dt>{L('Designation','पद')}</dt><dd>{identity.designation||'—'}</dd><dt>{L('Employee ID','कर्मचारी आईडी')}</dt><dd><strong>{identity.employee_id}</strong></dd><dt>{L('Office','कार्यालय')}</dt><dd>{identity.office_label||'—'}</dd><dt>{L('Internal verification reference','आंतरिक सत्यापन संदर्भ')}</dt><dd><code>{reference}</code></dd></dl>
+     <svg aria-label={L('Internal verification QR reference','आंतरिक सत्यापन QR संदर्भ')} role="img" viewBox="0 0 37 37" width="148" height="148" shapeRendering="crispEdges" style={{background:'#fff',display:'block',maxWidth:'100%'}}><rect width="37" height="37" fill="#fff"/><path fill="#000" d={digitalIdQr(reference).flatMap((row,y)=>row.map((v,x)=>v?'M'+(x+4)+' '+(y+4)+'h1v1h-1z':'')).join('')}/></svg>
+     <p>{L('Scan the reference and enter it in the Founder internal verifier. The QR alone does not verify identity.','संदर्भ स्कैन करके संस्थापक के आंतरिक सत्यापक में भरें। केवल QR पहचान सत्यापित नहीं करता।')}</p>
      {checkedAt&&<p>{L('Last verified (UTC)','अंतिम सत्यापन (UTC)')}: {checkedAt}</p>}
      <p>{L('Founder verification required before relying on a saved copy.','सेव की गई प्रति पर भरोसा करने से पहले संस्थापक सत्यापन आवश्यक है।')}</p>
    </article>}
