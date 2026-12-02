@@ -34,6 +34,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
       - run: npm test
+      - name: Corporate role and MFA routing regression
+        run: node ../tests/web/leadership-routing.mjs
       - name: Require staging configuration
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.THH_STAGING_SUPABASE_URL }}
@@ -62,7 +64,7 @@ jobs:
           exit $fail
       - name: Account pages send visitors to login
         run: |
-          for p in /founder /founder/access /founder/connect /ceo /co-founder /account /account/cab /account/profile /trips/00000000-0000-0000-0000-000000000000 /partner /partner/join /partner/calendar; do
+          for p in /founder /founder/access /founder/connect /ceo /co-founder /employee /management/onboarding /management/digital-id /account /account/cab /account/profile /trips/00000000-0000-0000-0000-000000000000 /partner /partner/join /partner/calendar; do
             loc=$(curl -s -o /dev/null -w "%{redirect_url}" "http://localhost:3000$p")
             echo "$p -> $loc"; echo "$loc" | grep -q "/login?next=" || exit 1
           done
