@@ -139,6 +139,14 @@ Unchanged queries: `partners`, `homestays`, `homestay_rooms`, `booking_requests`
 - PP2. Optional: `room_rates` upsert has no server check that closed rooms do not go below rooms already booked; the UI warns that closing does not cancel bookings.
 - PP3. Signed-in staging test of confirm/decline/check-in/complete and calendar save with a real partner account.
 
+### Approved partner privacy and inventory update (PP1 / PP2)
+
+- Migration `20261127130000_partner_booking_privacy_room_caps.sql` moves booking phone numbers to a private table with RLS and no browser grants. Partner-readable rows and status RPC results show a number only in confirmed, checked-in or completed states. Requested, declined and cancelled rows are cleared, including existing rows. The guest and Admin can retrieve the original number through `booking_guest_phones`; a host cannot use that RPC to read a guest's private contact. Apply the migration before enabling the updated app. Existing JWT and partner ownership policies are unchanged.
+- Room-rate saves and upserts cap closed units at inventory minus confirmed and checked-in units per night. The guard locks the same room row as confirmation before counting bookings. Existing future rate rows are capped on migration. Reset still removes the rate row. The calendar reports when the saved closure was capped.
+- The existing status notification already uses the saved partner note when the partner makes a status decision. No separate alert was added. SB2 per-night pricing remains a later UI/backend item.
+- Verified on staging in a rolled-back transaction: 41/41 homestay regression assertions passed. The tests exercised authenticated guest and partner reads, the private contact RPC, the confirmation response, cancellation masking and the closed-room cap. The migration was rolled back after the test.
+- Before production, rehearse backup and rollback on a clone. To revert the app, keep the privacy migration in place so previously masked contacts stay private. Any schema rollback must preserve the private contact rows and requires owner review.
+
 ### Checks run: partner portal
 
 - Transpile check of every changed file.
@@ -402,7 +410,30 @@ or `{ status: 'not_connected' }`.
 - **What the UI sends** to `saveDraft` and `publish`: every field value, `field_sources` (JSON), `match_id`, and for publish `show_on_home` and `featured`.
 - **Storing it:** there is no `field_sources` column today; it needs a schema decision. `publish` writes `locations` + `home_sections` and logs it via `management_cms_event` (branch).
 
-### Pending Codex items: dashboards
+### PR #18 review follow-up
+
+- Apply `20261127160000_management_review_fixes.sql` after #18's existing migrations. Offboarding releases foreign-key assignments and returns an active assigned initiative to Planning. Reinviting updates the existing pending request, and the invitation page establishes the email session before calling the authenticated acceptance action.
+- Location drafts are readable and editable only by their creating Co-founder after MFA. Place provenance uses table-specific columns. The Co-founder can send a completed homestay draft to Admin → Approvals → Homestays. KYC exposes only status within onboarding scope, and older open work is loaded before recent history.
+
+### Codex backend integration (27 Nov 2026; review branch `codex/management-dashboards-integration`)
+
+- Preserved Claude's role routes and admin layout. The temporary admin guard is replaced with `requireManagement`: member role is checked on every layout and page, and the Supabase authenticator assurance level must be `aal2`. A mismatched role is denied; the MFA gate displays `DashMfaNeeded` and the authenticator form. The admin switcher no longer offers other management roles; legacy admin profiles carrying a management membership cannot open `/admin`.
+- Founder finance uses `management_finance`; team count and MFA readiness come from the Founder-only `management_people()` RPC. The RPC reads verified factors and last sign-in server-side. Founder audit merges the existing audit log with management events. Work queues read `management_work` with `catalog.decisions()` actions; `decide` re-checks membership, `aal2`, note length and current work state before `management_decide`. CEO offices use employee memberships and today's attendance in IST; the new `/employee` route lets an MFA-verified staff member check in once per day. Onboarding submission calls `management_submit` after checking the partner queue. UI acknowledgements are gated on `{ ok: true }`.
+- Founder access changes call `management_set_member`, a transactionally audited, Founder-only, MFA-checked RPC. It rejects changes to Founder/admin roles and requires a 1–500 character reason. Email invitations need a server-only `SUPABASE_SERVICE_ROLE_KEY` and a Supabase redirect allowlist entry for `/management/invite`; if unset or email delivery fails, the action reports failure. New email invitees accept at `/management/invite` before MFA setup. Existing email accounts are assigned directly.
+- Location drafts and publication use `management_location_draft`/`management_location_publish`. The latter atomically writes `locations`, `location_details`, the destinations `home_sections.data.hidden_location_ids` when hidden from home, and immutable `management_events`. Per-field provenance is stored as JSONB in `location_details.field_sources`; `nearest_town`, `altitude_m`, and the home flag live there too. Draft values and sources live in `management_location_drafts`. Local matches query `places` and `locations`; the server also requests OpenStreetMap Nominatim for user initiated searches. Missing values stay empty; publication requires a valid region and kind, and rejects exact name/district duplicates. A missing OpenStreetMap response is disclosed in the UI. Public Nominatim requires an application-wide limit of one request per second, caching, and attribution; the current per-process limiter does not guarantee a global bound across serverless instances. Configure a controlled geocoder before broad rollout. Official API and policy: https://nominatim.org/release-docs/latest/api/Search/ and https://operations.osmfoundation.org/policies/nominatim/ .
+- D4/C1: a booking reads as **held** only while `status = pending` and `hold_expires_at > now()` in the admin monitor. The expiry job runs each minute and releases its active `cab_seat_holds`. An unreleased pending seat is still unavailable until that job runs. `cab_ride_seat_status` returns `{seat_no,status}` for active holds (`held` for pending, `confirmed` for confirmed). The legacy integer-array RPC remains available. Cab seat UI wiring is in the separate Cab and public-pages follow-up PR.
+
+**Migrations:** `20261124185212_management.sql`, `20261125032017_leadership_invitations.sql`, `20261125033652_leadership_handoff.sql` are brought over from the management branch and were already present on staging; `20261127030300_dashboard_integration.sql`, `20261127030721_dashboard_privacy.sql`, `20261127031107_dashboard_validation.sql`, and `20261127031223_dashboard_audit.sql` were applied on staging `gboxcnxgdkcewstkxogt`. Production was not changed. Other older repository migration filenames still differ from historical staging migration versions; reconcile migration history before a CLI push or production release.
+
+**Checks actually run:** Supabase staging returned success for all four new migrations. Five dashboard/seat RPC names were found afterward. With a transaction-scoped Founder identity and simulated `aal2`, `management_people()` returned two rows; the same simulated identity at `aal1` raised SQLSTATE 42501. With a transaction-scoped Co-founder identity, the restricted KYC summary read returned zero rows and draft/publish RPCs succeeded. The test transaction rolled back; follow-up counts showed zero temporary members, drafts, and locations. Staging has only one permanent Founder member, so signed-in CEO/Co-founder UI and the email delivery flow are not verified. Cab staging currently has zero live pending holds, pending bookings, and confirmed seats, so status mapping was checked against SQL and code rather than live seat transitions. `node --check` passed for the edited JS modules; `git diff --check` passed. `npm ci` could not run because this repository lacks `web/package-lock.json`; `npm install --offline` failed because the Supabase package was not cached. GitHub Actions Web build check run #53 completed successfully on the PR head: npm install, next build, public-page smoke, and account redirect checks all passed. A 360px signed-in browser run remains open.
+
+**Known access gaps:** Founder and CEO operational monitors currently show counts without links to admin-only detail pages; dedicated management detail routes are still needed. Co-founder homepage content editing uses `/co-founder/cms`, while location additions use the source-tracked review flow. Onboarding links to admin-only pages are hidden. MFA status in the roster means a verified factor is enrolled; it does not assert that the person is currently at `aal2`.
+
+**Current-main review:** PR #18 was reconciled with the squash-merged dashboard and Trip Planner changes, preserving the PR #17 fixes. A staged transaction with an `aal2` CEO verified that the Founder route membership condition and Founder directory RPC both deny this identity. The fixture rolled back. The Next.js production build passed locally after the role and MFA changes. Signed-in 360px acceptance and actual invitation delivery remain open. The Admin switcher only advertises a leadership destination when the same account also holds the matching team role and has completed MFA.
+
+**Owner dual-role decision (27 Nov):** The same account can retain its existing Admin profile role and its independent Founder membership. Admin uses `requireAdmin` and its database permission continues to work at `aal1`. Founder remains gated by `requireManagement` and `aal2`. The staging-only migration `20261127043916_retain_independent_admin_access.sql` restored independent DB permissions. All three checks passed with a transaction-scoped Founder + Admin identity and the transaction was rolled back. The CEO alert again says “booking request(s)” in both languages. Production release still requires backup, history reconciliation, migration-first deployment, and signed-in staging acceptance.
+
+### Original dashboard handoff items (see integration status above)
 
 - D1. Replace the temporary `requireAdmin` guard in `ManagementFrame` (and each role page) with the management guard (`management_members` role + `aal2`). Wire `authorisedDashboards({ managementRole })` from that read and set `ADMIN_OPENS_MANAGEMENT = false`. Feed the "Not connected yet" parts from `management_*`.
 - D2. Add the Founder-only `setMember` action and invite flow, plus the server-side MFA factor and last-sign-in read for the people list.
@@ -600,3 +631,102 @@ The popup still opens only after `request_cab_ride_idempotent` returns a booking
 - **Pre-existing, fixed for the new cabin only:** `h()` in `web/lib/cab/ui.js` assigns `style` objects with `Object.assign`, which ignores CSS custom properties. The old schematic seat grid's `--cabin-tracks` and `--cabin-columns` were never applied. The new cabin sets its variable with `style.setProperty`. Other callers that pass `--*` in `style` are unchanged.
 - **Hindi:** new labels use the existing `L(en, hi)` helper. Hindi wording should be reviewed by a native speaker.
 - **Popup checkmark:** in the harness screenshots the receipt popup's check mark looked empty. The popup's `cele-mark` styling and animation were not changed in this work. Check it on a real device.
+
+### Cab and public-page follow-ups
+
+- C0: Vercel Preview and Netlify deploy/branch previews now select `thh-staging` at build time. Existing previews keep their old configuration until rebuilt. No production test records were changed.
+- C1/C3: A single bounded RPC returns held and confirmed seat states for up to 100 visible rides, without passenger information. Seat picker and driver view retain the original integer RPC as a fallback. Ride cards use numbered-seat state markers when the snapshot and availability counter agree.
+- C2: Drivers can set luggage, smoking and pet rules. Unspecified rules are hidden on cards and ride details.
+- C4: Read-only production count for the past 14 days: 2/2 booking references and 12/12 ride references matched the prescribed formats. No bookings or rides were written.
+- P2: All 11 Wikimedia photos now use local, resized WebP assets. The source page, author and license remain visible in photo credits.
+- P3: Optional stay dates are forwarded from Home to Homestays. Availability checks approved properties against active room types, guest capacity, blocked units and confirmed occupancy for each night. Host confirmation is still required.
+- P4: Contact settings accept an office latitude and longitude. Our Office shows an OpenStreetMap pin after the owner enters the coordinates.
+- P5: The theme image column backs the existing CMS photo field and overrides the theme tile defaults on Home.
+
+**Verification:** Migration `20261127041210_cab_public_followups.sql` applied to `thh-staging` only. The staging Cab fixture passed 86/86 including held seats and batch bounds. The staging Homestay fixture passed 37/38, including both new date/capacity and blocked-room checks. Re-running the unmodified base suite reproduced the single pre-existing admin GMV assertion failure (35/36). Fixtures were rolled back. The local Next.js production build passed. Signed-in browser runs and the owner-provided office coordinates are pending.
+## Phase 1 frontend foundation — 28 Nov 2026 (Founder-approved work branch)
+
+Branch `claude/thh-phase-1-frontend` is based on `codex/management-dashboards-integration` at `d6fc026`. It does **not** merge PR #18 or #28 into `main`. Existing approved route layouts remain in place. The Founder approved forest green/gold for public pages, navy/blue/teal for internal management, dark mode on management/account/partner, Lucide React, and Vitest/Playwright/axe dev dependencies.
+
+- Design tokens live in `web/styles/theme.css`. `.ds.ds-management` selects internal navy/blue/teal, while customer and partner `.ds` retain the established green/gold in light mode. The root `ThemeProvider` initializes a preference and `ThemeToggle` appears in shared dashboard/account/partner headers. No server role or Auth state is derived from the theme.
+- The centralized icon mapping in `web/components/Icon.jsx` uses `lucide-react` while preserving existing icon names and separate brand marks. Shared accessible primitives are in `web/components/ui/` (`Button`, `Card`, feedback states, forms, filters, tables, charts, approval panel). Existing screen data paths and approved layouts are unchanged.
+- Typed, **proposed frontend contracts** are in `web/contracts/management.ts`. The `ApiResult<T>` envelope is `{success:true,data,requestId}` or `{success:false,error:{code,message},requestId}`. This is the target shared contract from the master spec; current PR #18 server actions return `{ok:true}`/`{ok:false,message}` and require an explicit adapter/change agreed with Codex. Types do not imply the corresponding backend resources are implemented. Shared writes require an expected version, idempotency key and approval reference where applicable.
+- `web/scripts/sw.template.js` now caches only public static assets and the dedicated offline fallback. HTML navigation is fetched from the network and cannot enter Cache Storage, including signed-in responses served from public URLs. Service worker changes are frontend cache controls only; Codex must verify server middleware, RLS and direct API permission checks independently.
+
+### Backend integration requirements for Codex
+
+1. Reconcile staging's migration ledger and verify the real Founder/CEO/Co-Founder Auth IDs before assigning `THH-EMP-0001` through `0003`. The staging summary currently reports duplicate leadership memberships. Do not create/reset accounts or change role records from this frontend branch.
+2. Map the typed contracts to versioned validated API/RPC payloads. Enforce actor-derived scopes, MFA AAL2, deny-by-default grants, no self-approval, CEO review before Co-Founder changes, Founder escalation for sensitive changes, exact-version apply and outbox idempotency in server/RLS. Do not rely on component visibility as an access control.
+3. Supply authorized, isolated staging environment settings for CI and browser acceptance. PR #28 CI failed when its new fail-closed Supabase config had no build variables; its READY preview does not satisfy this release gate.
+4. Verify no private route, API, token, generated signed URL or personalized HTML can be cached by the service worker. Preserve the offline fallback for public use. Test three real role logins and all unauthorized direct URLs/actions.
+5. Keep the UI library's `ApprovalPanel` read-only until a versioned approval service exists. Do not turn stubbed statuses or financial figures into live values.
+
+**Acceptance status:** frontend branch implementation and automated checks are separate from signed-in browser UAT. A green local build/CI and screenshots are required before the Founder Phase 2 gate. No merge or production deployment is authorized by this handoff.
+
+## PR #38 · Technical consolidation gate · 28 November 2026
+
+- Base is `integration/thh-unified-baseline-v1` at `1a0945069d6e6e4e2a7cd1d3aea9da37f777b87f`. PR #38 starts at `8f46472d53204946ac31f4bedd8f8ee25ca03a45` on `automation/thh-unified-ci`.
+- At that head, GitHub Actions passed web build (46114597466), PostgreSQL and pgTAP (46114597556), browser/PWA (46114597444), and project report (46114597437). Security (46114597486) failed the dependency and historical key jobs. Static analysis passed. The release workflow had no PR trigger.
+- PostCSS is locked to 8.5.34 under Next.js, retaining the existing Next.js 15 and PR #29 frontend. The local registry audit reported zero findings at every severity. The audit job now fails for any reported severity.
+- The full history scan remains active. Four exact historical matches were reviewed as Supabase publishable browser keys and recorded as false positives by fingerprint. Existing checked-in copies were removed from Next.js and Netlify configuration. Hosted previews need the staging URL and publishable key supplied in their preview environment.
+- Release readiness runs on integration-targeted PRs and requires successful results from the other five workflows for the same PR and head commit. The manual gate checks runs for the current integration tip. No deployment step is included.
+- Claude backend branch `claude/thh-step02-backend` at `0efba3d6c4ae0a3962daf5e987caab6e0c1e1fd8` has a separate migration ledger map, leadership employee login baseline, organization/approval/permissions/claims migrations and SQL tests. Its content was reviewed at the file inventory level. Preserve the branch and review its staging migrations independently before consolidation.
+- Next gate: verify [PR #38 checks](https://github.com/prakashrawat941-ai/Thehimalayanhorizon/pull/38/checks) and obtain Founder approval. Then compare PRs against the integration tree, retain unique patches on dedicated branches, resolve conflicts around PR #29 and verify on staging before proposing any integration merge. Production actions require separate authorization.
+
+### Read-only consolidation notes
+
+| Branch or PR | Integration review |
+| --- | --- |
+| #4 and #11 | Superseded management foundations. A full merge conflicts in account, CMS, Founder, CEO, Co-Founder and employee routes. Identify any unique unported behavior by file before closing. |
+| #16, #21, #27, #29 | Functional patches already integrated in `1a09450`. #21 and #29 have documentation conflicts on a full merge. #29 remains the frontend baseline. Reconcile PR disposition using file equivalence and the recorded integration notes. |
+| #30 | Overlaps the canonical theme, package, dashboard shell, contracts and frontend test configuration. Extract only validated components missing from #29. |
+| #31 | Unique leadership UI, with overlapping dependency and foundation changes from #30. Port feature files onto canonical integration after backend schema and API review. The dry run reports seven conflicts, including dashboard layout, package manifest and test configuration. |
+| Claude Step 02 backend | Clean Git dry run against `1a09450`. Review migration ordering, existing staging ledger, approval enforcement and rollback before integration. |
+
+The first remediation commit `695b7b61a2201a83edc2eadcc7eca6deaa9f2d7b` passed Security (46137731756) and Project Report (46137731766). Web Build did not start due to invalid workflow trigger YAML. The follow-up fixes that structure and the PR branch has dedicated staging-only Vercel Preview variables. Check the newest PR head before accepting results.
+
+## Step 02 dashboard reconciliation
+
+Review source: Claude frontend `d5637fd`, Claude backend `0efba3d` and integration `02e35dc`. The frontend inherits PR #30 through `d874c1b`. This reconciliation retains the canonical PR #29 theme provider, portal layouts, UI entry point, test runner and dependency lock. Claude's module and task components use an explicit workspace UI entry point. One theme control remains per portal. The older QA workflow is replaced by the existing integration workflow, which now also runs the retained dashboard unit suites.
+
+| Area | Verified from source | Acceptance gap |
+| --- | --- | --- |
+| Founder, CEO and Co-Founder | Existing server route guards and account MFA screens. Existing management queries remain available. | Signed-in staging acceptance across roles and devices. |
+| THH Work | All three live routes pass a disconnected task source. Demo route has labelled samples. | Wire persistence, assignees, transitions, history and role enforcement to real backend contracts. |
+| Approvals, people, activity, offices and finance | Selected views read current management RPCs or protected tables. | Claude's separate Step 02 migrations and approval engine still require schema and workflow acceptance. |
+| Profile and employee ID, Connect, workforce, growth and other module actions | Screens and proposed contracts. Many actions use the disconnected adapter. | Connect writes and test permissions and persisted state for each role. |
+
+The existing Claude branch is preserved for comparison. The candidate leaves its separate backend migrations out of the frontend diff. Step 02 acceptance requires running the real workflows on staging.
+
+## Step 01 and Step 02 consolidated candidate
+
+See [the consolidated progress tracker](step-02-consolidation.md) for what is wired, which staging tests ran and the final acceptance blockers. The candidate combines the PR #39 dashboard reconciliation, PR #40 invite and offline fixes, and Claude's Step 02 backend branch. Public and management routes now own separate App Router layouts. Continue the existing approval and notification contracts and route production changes through Founder authorization.
+
+## Central approval workflow, frontend completion (Claude, 28 Nov 2026)
+
+- Branch `claude/thh-management-portals`, based on `codex/thh-company-management` @ `5719a35` (PR #41). Draft PR stacked on #41 so CI runs on only this diff. Does not touch `main`, PR #30, migrations, RLS, auth or the theme.
+- Backend used: only RPCs already in `20261128035831_step02_approval_engine.sql`. No new contract, no duplicate approval system. `reviewApproval` and `listApprovals` keep their signatures. `listApprovals` gained an optional `status` filter.
+- New server actions in `app/(management)/management/approval-actions.js`: `approvalOverview`, `getApproval`, `submitApproval`, `actOnApproval` (withdraw / escalate), `resubmitApproval`, `applyApproval`. Each goes through `requireManagement` (role + aal2), and the database re-checks everything. `applyApproval` returns `ok: false, code: 'APPLY_FAILED'` when the engine records a failed execution, so the UI never shows it as success.
+- Shared rules: `lib/management/approval-requests.mjs` (input pre-checks mirroring the SQL limits, rupees → integer paise, error-code → bilingual message, history → timeline). Tests: `test/approval-requests.test.js`.
+- UI: `components/modules/ApprovalWorkflow.jsx` (counts strip, new-request dialog, resubmit dialog, detail dialog, request actions) and `ApprovalSection.jsx`. The review card now shows amount, Founder-stage flag and reason before a decision. `components/ui/Approvals.jsx` gained optional `summary`, `extraActions`, `request.statusLabel` and `request.riskLabel` props (backward-compatible).
+- Module registry: approvals tabs are now Waiting for me → My requests → Ready to apply → History → Legacy work queue (Co-Founder has no inbox, unchanged).
+
+### Checks in the authoring session (npm registry blocked, so no `npm ci`)
+
+| Check | Result |
+| --- | --- |
+| `tsc --project tsconfig.contracts.json` (TypeScript 7.0.2) | Pass |
+| esbuild compile of all changed files and the three approval-center pages | 9/9 |
+| New unit tests via a stand-in Vitest shim (not real Vitest) | 16/16 |
+| Existing pure suites via the same shim | Same pass counts before and after this change (shim lacks some matchers) |
+| Chromium flow against an in-memory mock of the engine (not staging) | 38/38: Co-Founder submit/validation/duplicate/withdraw, CEO approve/escalate/revise/apply, Co-Founder resubmit, Founder approve/apply, no self-decision, 360 px no overflow, Hindi + dark, dialog names/labels, Esc + focus return, no console errors |
+
+Not run here: real Vitest, ESLint, `next build`, Playwright specs with axe, and anything signed in on staging. These run in the PR's CI; staging acceptance needs the dedicated MFA test accounts.
+
+Screenshots (mock data, harness only): `docs/ui-previews/step-02/approvals/`.
+
+### For Codex
+
+1. The Founder can decide requests still at `pending_ceo` (per `approval_allowed_actions`). The UI shows them in her inbox. Confirm this is the intended policy.
+2. The `record` executor only records execution. Real executors for CMS publish, listing activation and hiring records are needed before those categories change live data.
+3. Legacy `management_work` remains as the "Legacy work queue" tab until it is bridged.

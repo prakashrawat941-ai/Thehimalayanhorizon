@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { Panel, Tag } from '../parts';
 import { DashEmpty, DashNotConnected } from '../DashStates';
 import { NoteDialog } from './NoteDialog';
+import { DashboardCreator } from './DashboardCreator';
 import { ROLE_LABELS, ROLE_TONE, initials, tr } from './ui';
 
 const ASSIGNABLE = ['ceo', 'co_founder', 'employee'];
@@ -14,7 +15,7 @@ const ASSIGNABLE = ['ceo', 'co_founder', 'employee'];
  * Founder-only, MFA-checked, audited server action. role 'none' removes management access.
  * The Founder's own row and admin rows (owner-set) are never editable here.
  */
-export function AccessManagement({ lang, members, currentUserId, setMember = null, connected = true }) {
+export function AccessManagement({ lang, members, currentUserId, setMember = null, connected = true, emailAvailable = false, identityUnavailable = false }) {
   const L = tr(lang);
   const router = useRouter();
   const [edit, setEdit] = useState(null); // member userId | 'new'
@@ -33,20 +34,21 @@ export function AccessManagement({ lang, members, currentUserId, setMember = nul
     <>
       <div className="ds-head"><div className="grow"><h1>{L('Access management', 'एक्सेस प्रबंधन')}</h1>
         <p className="muted">{L('Who can open which dashboard.', 'कौन सा डैशबोर्ड कौन खोल सकता है।')}</p></div>
-        {setMember ? <button type="button" className="btn" onClick={() => setEdit('new')}>{L('+ Add person', '+ व्यक्ति जोड़ें')}</button> : null}
+        {setMember ? <button type="button" className="btn" onClick={() => setEdit('new')}>{L('+ Create dashboard', '+ डैशबोर्ड बनाएं')}</button> : null}
       </div>
       {rules}
+      {identityUnavailable ? <p role="status" className="muted">{L('Employee IDs could not be loaded. Access records are shown separately.','कर्मचारी आईडी लोड नहीं हुई। एक्सेस रिकॉर्ड अलग दिखाए गए हैं।')}</p> : null}
       {!connected ? <DashNotConnected title={L('Not connected yet', 'अभी जुड़ा नहीं')} text={L('The team list appears once management access is live.', 'मैनेजमेंट एक्सेस चालू होते ही टीम की सूची दिखेगी।')} />
         : !members.length ? <DashEmpty title={L('No team members yet', 'अभी कोई टीम सदस्य नहीं')} text={L('Add your CEO, Co-founder or village office staff.', 'अपने CEO, सह-संस्थापक या ग्राम कार्यालय स्टाफ़ को जोड़ें।')} />
           : (
             <Panel title={L('People', 'लोग')} count={null}>
               <div className="dsx-table-wrap dsx-only-d">
                 <table className="dsx-table">
-                  <thead><tr><th>{L('Person', 'व्यक्ति')}</th><th>{L('Role', 'भूमिका')}</th><th>{L('Office', 'कार्यालय')}</th><th>{L('Two-step', 'दो-चरण')}</th><th>{L('Last active', 'आख़िरी बार')}</th><th /></tr></thead>
+                  <thead><tr><th>{L('Person', 'व्यक्ति')}</th><th>{L('Employee ID', 'कर्मचारी आईडी')}</th><th>{L('Role', 'भूमिका')}</th><th>{L('Office', 'कार्यालय')}</th><th>{L('Two-step', 'दो-चरण')}</th><th>{L('Last active', 'आख़िरी बार')}</th><th /></tr></thead>
                   <tbody>{members.map((m) => (
                     <tr key={m.userId}>
                       <td><span style={{ display: 'flex', gap: 8, alignItems: 'center' }}><span className="dsx-avatar">{initials(m.name)}</span><b>{m.name}</b></span></td>
-                      <td>{role(m.role)}</td><td>{m.office || '—'}</td><td>{mfa(m.mfa)}</td><td>{m.lastActive || '—'}</td>
+                      <td className="dsx-mono">{m.employeeId || '—'}</td><td>{role(m.role)}</td><td>{m.office || '—'}</td><td>{mfa(m.mfa)}</td><td>{m.lastActive || '—'}</td>
                       <td style={{ textAlign: 'right' }}>{m.userId === currentUserId ? <span className="dsx-note">{L('You', 'आप')}</span> : editable(m) ? <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEdit(m.userId)}>{L('Change', 'बदलें')}</button> : null}</td>
                     </tr>))}</tbody>
                 </table>
@@ -54,12 +56,13 @@ export function AccessManagement({ lang, members, currentUserId, setMember = nul
               <div className="dsx-cards dsx-only-m">{members.map((m) => (
                 <article key={m.userId} className="dsx-mc">
                   <div className="dsx-mc-h"><span style={{ display: 'flex', gap: 8, alignItems: 'center', minWidth: 0 }}><span className="dsx-avatar">{initials(m.name)}</span><b>{m.name}</b></span>{role(m.role)}</div>
-                  <dl><dt>{L('Office', 'कार्यालय')}</dt><dd>{m.office || '—'}</dd><dt>{L('Two-step', 'दो-चरण')}</dt><dd>{mfa(m.mfa)}</dd><dt>{L('Last active', 'आख़िरी बार')}</dt><dd>{m.lastActive || '—'}</dd></dl>
+                  <dl><dt>{L('Employee ID', 'कर्मचारी आईडी')}</dt><dd>{m.employeeId || '—'}</dd><dt>{L('Office', 'कार्यालय')}</dt><dd>{m.office || '—'}</dd><dt>{L('Two-step', 'दो-चरण')}</dt><dd>{mfa(m.mfa)}</dd><dt>{L('Last active', 'आख़िरी बार')}</dt><dd>{m.lastActive || '—'}</dd></dl>
                   {editable(m) ? <button type="button" className="btn btn-ghost btn-sm btn-block" style={{ marginTop: 10 }} onClick={() => setEdit(m.userId)}>{L('Change access', 'एक्सेस बदलें')}</button> : null}
                 </article>))}</div>
             </Panel>
           )}
-      {edit ? (
+      {edit === 'new' ? <DashboardCreator lang={lang} action={setMember} emailAvailable={emailAvailable} onCancel={()=>setEdit(null)}/> : null}
+      {target ? (
         <NoteDialog
           title={target ? L('Change access', 'एक्सेस बदलें') : L('Add a person', 'व्यक्ति जोड़ें')}
           subtitle={target ? `${target.name} · ${L(...(ROLE_LABELS[target.role] || [target.role, target.role]))}` : L('They get an invite and must set up two-step verification first.', 'उन्हें न्योता मिलेगा और पहले दो-चरण सत्यापन सेट करना होगा।')}

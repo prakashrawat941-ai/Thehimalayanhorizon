@@ -1,0 +1,87 @@
+name: THH security checks
+on:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 20 * * *'
+  push:
+    branches: [integration/thh-unified-baseline-v1, feature/thg-founder-dashboard]
+permissions:
+  contents: read
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Prevent accidental browser-page exports from being published as logo assets.
+      # This is additive: the full-history secret scan still runs, even when this check fails.
+      - name: Reject saved HTML pages in icon assets
+        run: |
+          set -eu
+          if git ls-files -- web/public/icons | grep -Ei '\.(html?|mhtml|mht)        run: |
+          docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.24.3 git /repo --gitleaks-ignore-path /repo --redact=100 --no-banner --verbose
+  dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Audit locked dependencies
+        run: npm audit --package-lock-only --audit-level=low
+  static-analysis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Static security analysis
+        run: |
+          docker run --rm -v "$PWD:/src:ro" semgrep/semgrep:1.120.0 semgrep scan --config p/javascript --config p/typescript --config p/secrets --severity ERROR --error --strict --metrics off --quiet /src
+; then
+            echo 'Unexpected HTML or saved web page in public icon assets.'
+            exit 1
+          fi
+      - name: Scan Git history for secrets (redacted)
+        if: always()
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.24.3 git /repo --gitleaks-ignore-path /repo --redact=100 --no-banner --verbose
+  dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Audit locked dependencies
+        run: npm audit --package-lock-only --audit-level=low
+  static-analysis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Static security analysis
+        run: |
+          docker run --rm -v "$PWD:/src:ro" semgrep/semgrep:1.120.0 semgrep scan --config p/javascript --config p/typescript --config p/secrets --severity ERROR --error --strict --metrics off --quiet /src

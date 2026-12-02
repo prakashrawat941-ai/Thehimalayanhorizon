@@ -53,5 +53,5 @@ export default function LaunchScreen() {
     window.addEventListener('pagehide', dismiss);
     return () => { clearTimeout(timer); window.removeEventListener('pagehide', dismiss); };
   }, []);
-  return visible && <div id="thh-launch" aria-hidden="true"><div className="mark"><img src="/icons/signature-ridge.png" alt=""/><img src="/icons/signature-hill.png" alt=""/></div><span>The Himalayan Horizon</span></div>;
+  return visible && <div id="thh-launch" aria-hidden="true"><div className="mark"><img src="/icons/signature-ridge.png" alt=""/><img src="/icons/signature-hill.png" alt=""/></div><span>Ghumo Pahad</span><small>By The Himalayan Horizon</small><small className="launch-tagline">Live a little deeper.</small></div>;
 }

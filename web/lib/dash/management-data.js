@@ -69,7 +69,7 @@ export const loadOnboarding = (db) => safe('onboarding', async () => {
   const [partners, stays, kyc] = await Promise.all([
     all(db.from('partners').select('id, business_name, village, status, created_at').eq('status', 'pending').contains('categories', ['homestay']).order('created_at')),
     all(db.from('homestays').select('id, partner_id, name, village, images, house_rules, status, updated_at, partners(business_name)').in('status', ['draft', 'pending']).order('updated_at')),
-    all(db.from('partner_kyc').select('partner_id, status')),
+    all(db.rpc('management_onboarding_kyc')),
   ]);
   const rooms = stays.length ? await all(db.from('homestay_rooms').select('homestay_id').eq('is_active', true).in('homestay_id', stays.map((s) => s.id))) : [];
   const kycOk = (pid) => kyc.some((k) => k.partner_id === pid && ['pending', 'verified'].includes(k.status));
@@ -80,7 +80,7 @@ export const loadOnboarding = (db) => safe('onboarding', async () => {
     if (String(s.house_rules || '').trim()) done.push('policies');
     if (kycOk(s.partner_id)) done.push('kyc');
     if (s.status === 'pending') done.push('review');
-    return { id: s.id, partnerId: s.partner_id, name: s.name || s.partners?.business_name || '—', village: s.village, partner: s.partners?.business_name, done, at: s.updated_at };
+    return { id: s.id, listingId: s.id, partnerId: s.partner_id, name: s.name || s.partners?.business_name || '—', village: s.village, partner: s.partners?.business_name, done, at: s.updated_at };
   });
   partners.filter((p) => !stays.some((s) => s.partner_id === p.id)).forEach((p) => {
     out.push({ id: p.id, partnerId: p.id, name: p.business_name, village: p.village, partner: null, done: kycOk(p.id) ? ['basic', 'kyc'] : ['basic'], at: p.created_at });

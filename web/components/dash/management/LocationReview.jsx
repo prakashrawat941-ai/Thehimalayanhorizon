@@ -1,5 +1,6 @@
 'use client';
 import { useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
 import { DashError, DashNotConnected } from '../DashStates';
 import { tr } from './ui';
 
@@ -23,13 +24,16 @@ const scoreTone = (s) => (s >= 85 ? 'green' : s >= 60 ? 'blue' : 'gray');
  *   saveDraft(FormData) / publish(FormData) → { ok, message }
  * Nothing is invented here: a field without a value from the match stays empty and is marked "needs you".
  */
-export function LocationReview({ lang, districts = [], findMatches = null, saveDraft = null, publish = null }) {
+export function LocationReview({ lang, districts = [], findMatches = null, saveDraft = null, publish = null, initialDraft = null }) {
   const L = tr(lang);
-  const [step, setStep] = useState(1);
-  const [query, setQuery] = useState({ name: '', district: '' });
+  const router = useRouter();
+  const [draftId, setDraftId] = useState(initialDraft?.id ?? null);
+  const [step, setStep] = useState(initialDraft ? 3 : 1);
+  const [query, setQuery] = useState({ name: initialDraft?.fields.name ?? '', district: initialDraft?.fields.district ?? '' });
   const [result, setResult] = useState(null);
-  const [pick, setPick] = useState(null);
-  const [fields, setFields] = useState({});
+  const [pick, setPick] = useState(initialDraft?.match_id ?? null);
+  const [fields, setFields] = useState(() => Object.fromEntries(Object.entries(initialDraft?.fields ?? {}).map(([key, value]) =>
+    [key, { value, source: initialDraft?.field_sources[key] ?? 'manual' }])));
   const [opts, setOpts] = useState({ show_on_home: true, featured: false });
   const [msg, setMsg] = useState(null);
   const [busy, start] = useTransition();
@@ -47,6 +51,7 @@ export function LocationReview({ lang, districts = [], findMatches = null, saveD
     const f = new FormData();
     Object.entries(fields).forEach(([k, v]) => f.set(k, v.value ?? ''));
     f.set('field_sources', JSON.stringify(Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, v.source || 'manual']))));
+    if (draftId) f.set('draft_id', draftId);
     if (pick && pick !== 'new') f.set('match_id', pick);
     Object.entries(extra).forEach(([k, v]) => f.set(k, String(v)));
     return f;
@@ -94,9 +99,10 @@ export function LocationReview({ lang, districts = [], findMatches = null, saveD
     };
     const chosen = matches.find((x) => x.id === pick);
     return (<>
-      {head(L('Review matches', 'मिलान देखें'), L('Pick the place you mean. The score combines name and distance.', 'जिस जगह की बात है उसे चुनें। स्कोर नाम और दूरी से बनता है।'))}
+      {head(L('Review matches', 'मिलान देखें'), L('Pick the place you mean. The score compares names and districts.', 'जिस जगह की बात है उसे चुनें। स्कोर नाम और ज़िले की तुलना से बनता है।'))}
       {stepBar}
       {result.duplicate ? <p className="soft-note warn" role="alert">{L(`Possible duplicate: “${result.duplicate.name}” is already published${result.duplicate.distanceKm != null ? ` ${result.duplicate.distanceKm} km away` : ''}.`, `संभावित दोहराव: “${result.duplicate.name}” पहले से प्रकाशित है${result.duplicate.distanceKm != null ? ` (${result.duplicate.distanceKm} किमी दूर)` : ''}।`)}</p> : null}
+      {result.osmAvailable === false ? <p className="soft-note warn" role="status">{L('OpenStreetMap search is unavailable. Review local matches carefully before publishing.', 'OpenStreetMap खोज उपलब्ध नहीं है। प्रकाशित करने से पहले स्थानीय मिलान ध्यान से जाँचें।')}</p> : null}
       <section className="dsx-card">
         <h2 className="dsx-card-h"><span>{L('Suggested matches', 'सुझाए गए मिलान')}</span></h2>
         <div style={{ display: 'grid', gap: 8 }}>
@@ -114,6 +120,7 @@ export function LocationReview({ lang, districts = [], findMatches = null, saveD
         {chosen?.lat != null && chosen?.lng != null ? (
           <p className="dsx-note"><a href={`https://www.openstreetmap.org/?mlat=${chosen.lat}&mlon=${chosen.lng}#map=13/${chosen.lat}/${chosen.lng}`} target="_blank" rel="noopener noreferrer">{L('See this match on OpenStreetMap', 'यह मिलान OpenStreetMap पर देखें')}</a></p>
         ) : null}
+        <p className="dsx-note">{L('Map data:', 'मानचित्र डेटा:')} <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></p>
         <div className="dsx-acts" style={{ justifyContent: 'flex-start' }}>
           <button type="button" className="btn btn-ghost" onClick={() => setStep(1)}>{L('Back', 'वापस')}</button>
           <button type="button" className="btn" disabled={!pick} onClick={choose}>{pick === 'new' ? L('Start empty', 'खाली से शुरू') : L('Use this', 'यही इस्तेमाल करें')}</button>
@@ -146,8 +153,12 @@ export function LocationReview({ lang, districts = [], findMatches = null, saveD
         <p className="dsx-note">{L('Nothing is invented: empty facts stay empty until you add them. Each field’s source is saved with the place.', 'कुछ भी गढ़ा नहीं जाता: खाली जानकारी तब तक खाली रहती है जब तक आप न भरें। हर खाने का स्रोत जगह के साथ सेव होता है।')}</p>
         {status}
         <div className="dsx-acts" style={{ justifyContent: 'flex-start' }}>
-          <button type="button" className="btn btn-ghost" onClick={() => setStep(2)}>{L('Back', 'वापस')}</button>
-          {saveDraft ? <button type="button" className="btn btn-ghost" disabled={busy || !String(fields.name?.value ?? '').trim()} onClick={() => run(() => saveDraft(formOf()), () => setMsg({ text: L('Draft saved. It is not on the website yet.', 'ड्राफ़्ट सेव हुआ। अभी वेबसाइट पर नहीं है।') }))}>{L('Save draft', 'ड्राफ़्ट सेव करें')}</button> : null}
+          <button type="button" className="btn btn-ghost" onClick={() => setStep(result ? 2 : 1)}>{L('Back', 'वापस')}</button>
+          {saveDraft ? <button type="button" className="btn btn-ghost" disabled={busy || !String(fields.name?.value ?? '').trim()} onClick={() => run(() => saveDraft(formOf()), (saved) => {
+            setDraftId(saved.id);
+            setMsg({ text: L('Draft saved. It is not on the website yet.', 'ड्राफ़्ट सेव हुआ। अभी वेबसाइट पर नहीं है।') });
+            router.refresh();
+          })}>{L('Save draft', 'ड्राफ़्ट सेव करें')}</button> : null}
           <button type="button" className="btn" disabled={!String(fields.name?.value ?? '').trim()} onClick={() => { setMsg(null); setStep(4); }}>{L('Continue', 'आगे')}</button>
         </div>
       </section>
