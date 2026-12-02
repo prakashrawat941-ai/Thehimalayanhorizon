@@ -21,7 +21,7 @@ describe('employee ID login boundary',()=>{
   expect(validEmployeeLoginRecord(null)).toBe(false);
  });
  it('defaults to disabled unless the credential, opt-in and rate-limit gate are all configured',()=>{
-  const env={THH_EMPLOYEE_ID_LOGIN:'enabled',THH_EMPLOYEE_ID_RATE_LIMIT_VERIFIED:'true',SUPABASE_SERVICE_ROLE_KEY:'test-only',THH_EMPLOYEE_LOGIN_HMAC_KEY:'a'.repeat(64)};
+  const env={THH_EMPLOYEE_ID_LOGIN:'enabled',THH_EMPLOYEE_ID_RATE_LIMIT_VERIFIED:'true',THH_EMPLOYEE_LOGIN_PERIMETER_VERIFIED:'true',SUPABASE_SERVICE_ROLE_KEY:'test-only',THH_EMPLOYEE_LOGIN_HMAC_KEY:'a'.repeat(64)};
   expect(employeeIdLoginEnabled(env)).toBe(true);
   for(const key of Object.keys(env)) expect(employeeIdLoginEnabled({...env,[key]:''})).toBe(false);
   expect(employeeIdLoginEnabled({...env,THH_EMPLOYEE_LOGIN_HMAC_KEY:'invalid'})).toBe(false);
