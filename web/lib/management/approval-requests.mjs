@@ -9,6 +9,7 @@
  */
 
 export const RISKS = ['low', 'medium', 'high', 'critical'];
+export const isGenericApprovalCategory = (category) => typeof category === 'string' && category !== 'digital_id';
 export const SCOPES = ['inbox', 'mine', 'history', 'all'];
 export const STATUSES = ['pending_ceo', 'pending_founder', 'approved', 'applying', 'applied',
   'revision_required', 'rejected', 'withdrawn', 'failed'];
@@ -77,7 +78,7 @@ export function validateOfficePayload(input = {}) {
 export function validateSubmission(input = {}, policies = null) {
   const errors = {};
   const category = str(input.category);
-  if (!CATEGORY.test(category) || (Array.isArray(policies) && !policies.some((p) => p.category === category))) errors.category = 'required';
+  if (!CATEGORY.test(category) || !isGenericApprovalCategory(category) || (Array.isArray(policies) && !policies.some((p) => p.category === category))) errors.category = 'required';
   const title = str(input.title);
   if (title.length < 5 || title.length > 160) errors.title = 'length_5_160';
   const reason = str(input.reason);
@@ -163,7 +164,7 @@ const MESSAGES = {
   INVALID_TRANSITION: ['This request is no longer at a stage where that action is possible.', 'अनुरोध अब उस चरण में नहीं है जहाँ यह संभव हो।'],
   APPROVAL_REQUIRED: ['This request must be approved before it can be applied.', 'लागू करने से पहले अनुरोध की मंज़ूरी ज़रूरी है।'],
   NOT_FOUND: ['This request was not found or is not visible to you.', 'अनुरोध नहीं मिला या आपको नहीं दिखता।'],
-  SERVER_ERROR: ['Could not complete this. Nothing was changed.', 'यह पूरा नहीं हो सका। कुछ भी नहीं बदला।'],
+  SERVER_ERROR: ['Outcome could not be confirmed. Refresh before retrying.', 'परिणाम की पुष्टि नहीं हुई। फिर प्रयास से पहले रिफ्रेश करें।'],
 };
 
 export function engineMessage(code, lang = 'en') {
