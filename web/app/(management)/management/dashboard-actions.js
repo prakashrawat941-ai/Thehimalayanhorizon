@@ -3,6 +3,7 @@ import { createClient as adminClient } from '@supabase/supabase-js';
 import { requireManagement } from '@/lib/management/guard';
 import { SUPABASE_KEY, SUPABASE_URL } from '@/lib/config';
 import { decisions } from '@/lib/management/catalog';
+import { parseManagementDecision } from '@/lib/management/access-validation.mjs';
 
 const failure = (e) => ({ ok: false, message: e?.message || 'Request failed. Try again.' });
 const clean = (f,k) => String(f.get(k) ?? '').trim();
@@ -10,8 +11,9 @@ const uuid = (s) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 
 export async function decide(form) {
  try {
-  const id=clean(form,'id'), action=clean(form,'decision'), note=clean(form,'note');
-  if (!uuid(id) || !['approved','returned','completed'].includes(action) || note.length<1 || note.length>500) return failure(new Error('A valid item, decision and 1–500 character note are required.'));
+  const parsed=parseManagementDecision({id:form.get('id'),action:form.get('decision'),note:form.get('note')});
+  if(!parsed) return failure(new Error('A valid item, decision and 1–500 character note are required.'));
+  const {id,action,note}=parsed;
   const { db,user,managementRole,mfaNeeded } = await requireAnyManagement();
   if (mfaNeeded) return failure(new Error('Two-step verification required.'));
   const { data: row,error } = await db.from('management_work').select('id,kind,status,owner_id,assignee').eq('id',id).maybeSingle();
