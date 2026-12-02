@@ -33,6 +33,24 @@ begin
 end $$;
 revoke all on function public.employee_login_reserve_attempt(text) from public,anon,authenticated;
 grant execute on function public.employee_login_reserve_attempt(text) to service_role;
--- Required maintenance (not scheduled here): purge windows older than 24 hours under service-only job.
+-- Bounded cleanup operation; scheduling and retention acceptance still required.
+create index employee_login_rate_window_expiry on public.employee_login_rate_windows(window_start);
+create function public.employee_login_purge_expired() returns integer
+language plpgsql security invoker set search_path='' as $
+declare removed integer;
+begin
+ with expired as (
+   select bucket,window_start from public.employee_login_rate_windows
+   where window_start<pg_catalog.clock_timestamp()-interval '24 hours'
+   order by window_start,bucket limit 1000 for update skip locked
+ )
+ delete from public.employee_login_rate_windows w using expired e
+ where w.bucket=e.bucket and w.window_start=e.window_start;
+ get diagnostics removed=row_count;
+ return removed;
+end $;
+revoke all on function public.employee_login_purge_expired() from public,anon,authenticated;
+grant execute on function public.employee_login_purge_expired() to service_role;
+-- Schedule a trusted service-only retention job after staging tests. Do not expose it to a browser.
 -- Fixed-window boundary bursts, targeted account lockout and global availability must be tested.
 -- Do not store raw employee IDs, passwords or IP addresses in this table.
