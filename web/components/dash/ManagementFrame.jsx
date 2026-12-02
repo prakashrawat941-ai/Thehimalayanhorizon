@@ -26,6 +26,7 @@ export const FOUNDER_NAV = (L) => [
 ];
 export const CEO_NAV = (L) => [
   { href: '/ceo', icon: 'route', label: L('Operations today', 'आज का संचालन'), exact: true },
+  { href: '/ceo/website', icon: 'globe', label: L('Website oversight', 'वेबसाइट निरीक्षण') },
   { href: '/ceo/work', icon: 'check', label: L('THH Work', 'THH वर्क') },
   { href: '/ceo/tasks', icon: 'check', label: L('Team tasks', 'टीम के काम') },
   { href: '/ceo/reviews', icon: 'shield', label: L('Approve requests', 'अनुरोध मंज़ूर करें') },
