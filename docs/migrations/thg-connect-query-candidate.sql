@@ -39,14 +39,14 @@ using ((sender_id=auth.uid() and sender_role=private.thg_connect_active_role())
 
 -- Return only the minimal directory of eligible destination-role identities.
 create function public.thg_connect_recipients() returns table(recipient_id uuid,display_name text,employee_code text)
-language sql stable security definer set search_path='' as $
+language sql stable security definer set search_path='' as $recipients$
  select e.user_id,e.full_name,e.employee_id from public.employees e
  join public.management_members m on m.user_id=e.user_id and m.role=e.role
  where e.role=case private.thg_connect_active_role()
   when 'employee' then 'ceo' when 'ceo' then 'founder' when 'co_founder' then 'founder' else null end
  and e.user_id<>auth.uid() and e.access_status='active' and e.employment_status='active'
  order by e.full_name,e.employee_id
-$;
+$recipients$;
 revoke all on function public.thg_connect_recipients() from public,anon,authenticated;
 grant execute on function public.thg_connect_recipients() to authenticated;
 
