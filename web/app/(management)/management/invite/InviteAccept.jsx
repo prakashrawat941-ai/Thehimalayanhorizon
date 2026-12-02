@@ -73,7 +73,7 @@ export default function InviteAccept({ lang }) {
               }
             }
             const result = await acceptInvite();
-            if (result.ok) router.replace(result.path);
+            if (result.ok) router.replace(result.path === '/account' ? result.path : '/management/onboarding');
             else if (result.message?.includes('CLAIM_CODE_REQUIRED')) {
               setUseClaim(true);
               setError(L('This invitation requires the claim code provided by the Founder.','इस आमंत्रण के लिए संस्थापक का क्लेम कोड आवश्यक है।'));
