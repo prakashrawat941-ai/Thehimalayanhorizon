@@ -1,5 +1,5 @@
 # THG — Consolidated Pending Work Register
-Updated: 2 December 2026 | Roadmap position: Step 20 of proposed 30
+Updated: 2 December 2026 | Roadmap position: Step 21 of proposed 30
 Founder instruction: collect unfinished items from earlier steps and complete them together in a consolidated integration and acceptance batch. Do not silently mark pending work complete. Do not defer security gates for features that would otherwise be activated. Continue on the existing working branch; no production changes or main merge without approval.
 
 ## A. Earlier steps: identity and foundation (through Step 16)
@@ -37,8 +37,14 @@ Founder instruction: collect unfinished items from earlier steps and complete th
 - [ ] Add employee-only own payslips and payment history, authorized Founder/finance access, CEO scope only if explicitly granted, audited exports and actual payment reconciliation.
 - [ ] Test RLS, MFA, cross-employee access, signed-in UI, arithmetic, audit and private caching. No salary database or payment activation in Step 20; only non-persistent Founder planning preview and CI test added.
 
-## F. Planned remaining roadmap
-21 employee performance; 22 THG Connect; 23 village office; 24 roles and permissions; 25 central approvals; 26 finance and investment; 27 marketing/ads/promotions; 28 business management and analytics; 29 automation/notifications/security; 30 full QA and deployment.
+## F. Step 21 — Employee performance
+- [ ] Verify real signed-in Founder/CEO monthly activity summary under RLS and confirm no unauthorized employee data exposure; run committed regression and build.
+- [ ] Add approved date-range reports, historical completion-event metrics, task review outcome, monthly attendance reconciliation and employee own summary; current report only covers records created in current IST month and current status.
+- [ ] Agree transparent evaluation criteria, employee correction/appeal process, and audited human review before any formal performance evaluation. Do not infer absence, productivity score, pay deductions or disciplinary outcomes from activity counts.
+- [ ] Add authorized export and reporting only after privacy and access checks.
+
+## G. Planned remaining roadmap
+22 THG Connect; 23 village office; 24 roles and permissions; 25 central approvals; 26 finance and investment; 27 marketing/ads/promotions; 28 business management and analytics; 29 automation/notifications/security; 30 full QA and deployment.
 These are proposed milestones, not proof of completion; inspect existing modules before adding new code. Payroll calculations must remain gated until approved salary, leave, attendance and statutory rules are validated.
 
 ## Consolidated batch acceptance
