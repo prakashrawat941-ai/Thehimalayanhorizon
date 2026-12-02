@@ -1,5 +1,5 @@
 # THG — Consolidated Pending Work Register
-Updated: 2 December 2026 | Roadmap position: Step 23 of proposed 30
+Updated: 2 December 2026 | Roadmap position: Step 24 of proposed 30
 Founder instruction: collect unfinished items from earlier steps and complete them together in a consolidated integration and acceptance batch. Do not silently mark pending work complete. Do not defer security gates for features that would otherwise be activated. Continue on the existing working branch; no production changes or main merge without approval.
 
 ## A. Earlier steps: identity and foundation (through Step 16)
@@ -56,8 +56,15 @@ Founder instruction: collect unfinished items from earlier steps and complete th
 - [ ] Add tourist registration with minimum necessary personal data and consent, service requests, field verification, local business management, office receipts/expenses reconciled with Capital, and office-specific daily reports.
 - [ ] Define emergency escalation, authorized contacts, offline draft handling and delivery acknowledgement; do not imply emergency services are live. Verify role scope, office-level access, audit, and authenticated staging tests.
 
-## I. Planned remaining roadmap
-24 roles and permissions; 25 central approvals; 26 finance and investment; 27 marketing/ads/promotions; 28 business management and analytics; 29 automation/notifications/security; 30 full QA and deployment.
+## I. Step 24 — Roles and permissions
+- [ ] Verify role overview on Founder access page, canonical membership counts (visible RPC records only), actual routes, MFA and role changes; build and signed-in tests remain pending.
+- [ ] Inventory each sensitive operation, its server and database authorization, current scope and default-deny behavior. Existing permission vocabulary is not an effective grant matrix.
+- [ ] Implement audited custom grants with least privilege, department/office/resource scope and explicit expiry; Founder-only authorization for leadership changes, independent approval for self-affecting grants, no privilege escalation or client-only enforcement.
+- [ ] Reconcile existing active/suspended/revoked employee status with every guarded route and RPC, including session revocation and temporary access expiry. Verify inactive accounts are denied and no stale session bypass exists.
+- [ ] Keep COO/Manager workspace routing and custom roles disabled until approved policy and end-to-end authorization tests exist. Preserve existing Founder/Admin access separation and test role switcher, direct URL/API access and cross-role denial.
+
+## J. Planned remaining roadmap
+25 central approvals; 26 finance and investment; 27 marketing/ads/promotions; 28 business management and analytics; 29 automation/notifications/security; 30 full QA and deployment.
 These are proposed milestones, not proof of completion; inspect existing modules before adding new code. Payroll calculations must remain gated until approved salary, leave, attendance and statutory rules are validated.
 
 ## Consolidated batch acceptance
