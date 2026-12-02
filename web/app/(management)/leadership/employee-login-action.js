@@ -1,4 +1,5 @@
 'use server';
+import { createHmac } from 'node:crypto';
 import { createClient as createPrivilegedClient } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/server';
 import { SUPABASE_URL } from '@/lib/config';
@@ -16,6 +17,10 @@ export async function signInWithEmployeeId(form) {
   try {
     // This client is server-only and never creates a user session. It performs a narrowly scoped identity lookup.
     const directory=createPrivilegedClient(SUPABASE_URL,process.env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+    // Reject on limiter outage or exhaustion, before accessing any employee record.
+    const digest=createHmac('sha256',Buffer.from(process.env.THH_EMPLOYEE_LOGIN_HMAC_KEY,'hex')).update(id).digest('hex');
+    const {data:reserved,error:limitError}=await directory.rpc('employee_login_reserve_attempt',{p_id_hash:digest});
+    if(limitError || reserved!==true) return rejected();
     const {data:row,error}=await directory.from('employees').select('user_id,role,access_status,employment_status').eq('employee_id',id).maybeSingle();
     if(error) return rejected();
     let email=null;
