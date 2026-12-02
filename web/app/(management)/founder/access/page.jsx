@@ -4,6 +4,7 @@ import { loadEmployeeCodes, attachEmployeeCodes } from '@/lib/management/identit
 import { loadPeople } from '@/lib/dash/management-live';
 import { setMember } from '@/app/(management)/management/dashboard-actions';
 import { DashError } from '@/components/dash/DashStates';
+import { DigitalIdVerifier } from '@/components/dash/management/DigitalIdVerifier';
 import { AccessManagement } from '@/components/dash/management';
 
 // Admin rows are read-only; changes to team members go through the audited Founder RPC.
@@ -16,6 +17,7 @@ export default async function FounderAccess() {
   return (
     <>
       <AccessManagement lang={lang} members={attachEmployeeCodes(admins.data, identity.codes)} identityUnavailable={identity.unavailable} currentUserId={user.id} setMember={setMember} emailAvailable={Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY)} />
+      {process.env.THH_DIGITAL_ID_APPLICATION==='enabled' && <DigitalIdVerifier lang={lang}/>}
     </>
   );
 }
