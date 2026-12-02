@@ -12,6 +12,8 @@ language plpgsql stable security definer set search_path='' as $$
 declare r text;
 begin
  if auth.uid() is null then perform private.api_error('AUTH_REQUIRED'); end if;
+ -- Preserve prior error ordering: a non-member is denied before MFA is requested.
+ if not exists(select 1 from public.management_members where user_id=auth.uid()) then perform private.api_error('PERMISSION_DENIED'); end if;
  if coalesce(auth.jwt()->>'aal','')<>'aal2' then perform private.api_error('MFA_REQUIRED'); end if;
  r:=private.management_role();
  if r is null then perform private.api_error('PERMISSION_DENIED'); end if;
