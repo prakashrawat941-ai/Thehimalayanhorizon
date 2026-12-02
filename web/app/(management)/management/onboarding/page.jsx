@@ -58,6 +58,7 @@ export default async function Onboarding() {
     </section>
     <DigitalIdentity identity={identity} lang={lang}/>
     <DigitalIdApplication state={digitalIdState} lang={lang} role={member.role}/>
+    {digitalIdState?.status==='issued' && <Link className="btn btn-ghost" href="/management/digital-id">{L('Open my Digital ID wallet','मेरी डिजिटल आईडी खोलें')}</Link>}
     {!identity && <section className="dsx-card"><h2>{L('Digital ID card','डिजिटल आईडी कार्ड')}</h2><p>{L('No identity record available. No card has been issued.','पहचान रिकॉर्ड उपलब्ध नहीं है। कार्ड जारी नहीं हुआ है।')}</p></section>}
     <p className="muted">{L('This guided setup does not enforce completion. Save each form before continuing.','यह मार्गदर्शित सेटअप पूरा करना अनिवार्य नहीं करता। आगे बढ़ने से पहले हर फ़ॉर्म सेव करें।')}</p>
     <Link className="btn" href={path}>{L('Open my dashboard','मेरा डैशबोर्ड खोलें')}</Link>
