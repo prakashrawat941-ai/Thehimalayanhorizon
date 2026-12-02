@@ -8,6 +8,15 @@ async function getMembership(ctx) {
   return member?.role ?? null;
 }
 
+// Only query the employee record after MFA: its RLS requires AAL2.
+async function hasActiveIdentity(ctx, role) {
+  const {data,error}=await ctx.db.from('employees')
+    .select('role,access_status,employment_status').eq('user_id',ctx.user.id).maybeSingle();
+  if(error) throw new Error('Corporate identity unavailable');
+  return data?.role===role && data.access_status==='active' &&
+    ['active','on_leave'].includes(data.employment_status);
+}
+
 async function hasMfa(ctx) {
   const { data, error } = await ctx.db.auth.mfa.getAuthenticatorAssuranceLevel();
   if (error) throw new Error('MFA status unavailable');
@@ -18,7 +27,7 @@ async function hasMfa(ctx) {
 export async function managementRoleForSwitcher(ctx) {
   try {
     const role = await getMembership(ctx);
-    return role && await hasMfa(ctx) ? role : null;
+    return role && await hasMfa(ctx) && await hasActiveIdentity(ctx,role) ? role : null;
   } catch {
     return null;
   }
@@ -28,5 +37,7 @@ export async function managementRoleForSwitcher(ctx) {
 export async function requireManagement(role, path) {
   const ctx = await requireUser(path);
   if (await getMembership(ctx) !== role) notFound();
-  return { ...ctx, managementRole: role, mfaNeeded: !(await hasMfa(ctx)) };
+  const verified=await hasMfa(ctx);
+  if (verified && !(await hasActiveIdentity(ctx,role))) notFound();
+  return { ...ctx, managementRole: role, mfaNeeded: !verified };
 }
