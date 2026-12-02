@@ -6,6 +6,8 @@ import { getT } from '@/lib/i18n/server';
 import { getSession } from '@/lib/auth';
 import { getSettings } from '@/lib/data';
 
+export const viewport = {themeColor:'#165cc7',width:'device-width',initialScale:1,viewportFit:'cover'};
+
 export default async function PublicLayout({ children }) {
   const [tr, session, settings] = await Promise.all([getT(), getSession(), getSettings()]);
   const { t, L, lang } = tr;
