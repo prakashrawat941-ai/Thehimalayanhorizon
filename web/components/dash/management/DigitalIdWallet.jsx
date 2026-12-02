@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { digitalIdQr } from '@/lib/management/digital-id-qr.mjs';
+import { downloadVerifiedId } from '@/lib/management/download-verified-id';
 import { checkOwnDigitalId } from '@/app/(management)/management/digital-id-actions';
 
 export function DigitalIdWallet({ identity, reference, lang, initialStatus }) {
@@ -10,14 +11,18 @@ export function DigitalIdWallet({ identity, reference, lang, initialStatus }) {
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState('');
  const [checkedAt,setCheckedAt]=useState(null);
- async function refresh(print=false){
+ async function refresh(mode='check'){
    if(busy)return;
    setBusy(true);setStatus('checking');setMessage('');setCheckedAt(null);
    try{
      const result=await checkOwnDigitalId(reference);
      if(!result?.ok||result.status!=='issued'){setStatus('unavailable');setMessage(L('Card is not currently confirmed valid. Reload the page.','कार्ड की वर्तमान वैधता की पुष्टि नहीं हुई। पेज फिर खोलें।'));return;}
      const time=result.checkedAt;
-     if(print){
+     if(mode==='download'){
+       setStatus('issued');setCheckedAt(time);
+       await downloadVerifiedId(identity,reference,time);
+       setMessage(L('PDF download requested. Verify the saved copy before use.','PDF डाउनलोड अनुरोध भेजा गया। उपयोग से पहले सेव की गई प्रति सत्यापित करें।'));
+     }else if(mode==='print'){
        // Commit the freshly verified card before invoking the browser's print dialog.
        flushSync(()=>{setStatus('issued');setCheckedAt(time);});
        setMessage(L('Choose Save as PDF in your browser print dialog if available. A saved card is not proof of current validity.','यदि उपलब्ध हो तो ब्राउज़र प्रिंट में PDF सेव करें। सेव किया कार्ड वर्तमान वैधता का प्रमाण नहीं है।'));
@@ -42,7 +47,8 @@ export function DigitalIdWallet({ identity, reference, lang, initialStatus }) {
    <p role="status">{status==='issued'?L('Issued record — check before use','जारी रिकॉर्ड — उपयोग से पहले जाँचें'):L('Card not confirmed valid','कार्ड वैध होने की पुष्टि नहीं')}</p>
    {checkedAt&&<p className="muted">{L('Last checked (UTC)','अंतिम जाँच (UTC)')}: {checkedAt}</p>}
    <button className="btn" disabled={busy} onClick={()=>refresh()}>{L('Check validity','वैधता जाँचें')}</button>
-   {status==='issued'&&<button className="btn btn-ghost" disabled={busy} onClick={()=>refresh(true)}>{L('Verify & print / save as PDF','सत्यापित करके प्रिंट / PDF सेव करें')}</button>}
+   {status==='issued'&&<button className="btn btn-ghost" disabled={busy} onClick={()=>refresh('print')}>{L('Verify & print / save as PDF','सत्यापित करके प्रिंट / PDF सेव करें')}</button>}
+   {status==='issued'&&<button className="btn" disabled={busy} onClick={()=>refresh('download')}>{L('Verify & download PDF','सत्यापित करके PDF डाउनलोड करें')}</button>}
    {message&&<p role="status">{message}</p>}
  </section>;
 }
