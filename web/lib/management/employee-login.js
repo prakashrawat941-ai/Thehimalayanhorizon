@@ -13,5 +13,5 @@ export function validEmployeeLoginRecord(row) {
 }
 export function employeeIdLoginEnabled(env=process.env) {
   // Explicit opt-in only after the branch's server credential and durable abuse controls are verified.
-  return env.THH_EMPLOYEE_ID_LOGIN==='enabled' && env.THH_EMPLOYEE_ID_RATE_LIMIT_VERIFIED==='true' && Boolean(env.SUPABASE_SERVICE_ROLE_KEY);
+  return env.THH_EMPLOYEE_ID_LOGIN==='enabled' && env.THH_EMPLOYEE_ID_RATE_LIMIT_VERIFIED==='true' && Boolean(env.SUPABASE_SERVICE_ROLE_KEY) && /^[0-9a-f]{64}$/i.test(env.THH_EMPLOYEE_LOGIN_HMAC_KEY || '');
 }
