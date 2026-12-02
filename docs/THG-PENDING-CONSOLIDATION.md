@@ -111,6 +111,15 @@ Audit baseline: ebcc77f9365d905e4777ecdcd261d65c6d60fa65.
 - [ ] Final acceptance remains blocked; do not mark 30/30 complete or supply a production-ready certification until evidence is recorded.
 These are proposed milestones, not proof of completion; inspect existing modules before adding new code. Payroll calculations must remain gated until approved salary, leave, attendance and statutory rules are validated.
 
+## Step 30 — Batch A checkpoint (partial)
+- PR #43 reconciliation by content: PlaceSearch fix identical; current service worker is stricter than #43 (no HTML cached); preview config already fails closed unless staging URL and publishable key configured; existing security workflow already scans secrets and dependency lock. Do not replace these with older versions or duplicate CI jobs.
+- Ported decision validation into existing management server action using dependency-free pure helper; active-identity predicate shares the same testable module. This is equivalent validation, not installation of Zod or the full #43 component stack.
+- Local Node 22.16.0 regression execution of both exact GitHub blob-hash-matched files: 3 tests passed, 0 failed (valid/invalid decisions and active/inactive identities across all four roles). This does not verify DB RLS, MFA sessions or the entire app build.
+- Existing web build workflow now runs access-validation regression and fails readiness/transport errors instead of accepting HTTP 000. Remote CI and new preview not yet accepted.
+- Lock inspection: current branch retains existing Vitest/RTL/lucide setup; #43 dependency lock and design lab differ. Current package engines >=20 is inconsistent with locked Vitest and jsdom engine requirements (jsdom requires Node 22.22.2 or compatible later LTS). CI uses Node 22; reconcile declared engines/lock and verify real clean install before closing #43.
+- [ ] Complete #43 design lab/dependency integration without replacing current UI or lock; reconcile remaining PRs by content and verify CI. Do not close or merge blindly.
+- [ ] Apply canonical DB access migration only after isolated regression and review. Employee login, Digital ID QR/PDF, claims, advisor review and signed-in acceptance remain open. No production or database writes in this checkpoint.
+
 ## Consolidated batch acceptance
 1. Reconcile this register with latest branch/PR/migration ledger and approved specs; resolve duplicate implementations.
 2. Complete outstanding backend and UI modules using canonical records and secure role guards.
