@@ -8,7 +8,7 @@ import { normalizeEmployeeId, validEmployeeLoginRecord, employeeLoginPath, emplo
 const rejected=()=>({ok:false,message:'Sign-in failed. Check your credentials and try again.'});
 
 export async function signInWithEmployeeId(form) {
-  if (!employeeIdLoginEnabled()) return rejected();
+  if (!employeeIdLoginEnabled() || !(form instanceof FormData)) return rejected();
   const id=normalizeEmployeeId(form.get('employee_id'));
   const password=form.get('password');
   if(!id || typeof password!=='string' || !password.length || password.length>1024) return rejected();
