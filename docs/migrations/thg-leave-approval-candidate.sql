@@ -22,11 +22,12 @@ declare e public.employees; start_day date; end_day date; actor_role text;
 begin
  if new.category<>'leave' then return new; end if;
  actor_role:=private.management_role();
+ if actor_role is null or not exists(select from public.employees emp where emp.user_id=auth.uid() and emp.role=actor_role and emp.access_status='active' and emp.employment_status in ('active','on_leave')) then raise exception 'Active reviewer or requester required' using errcode='42501'; end if;
  if tg_op='INSERT' then
    if actor_role is distinct from 'employee' or new.requester_id is distinct from auth.uid()
      or new.requester_role<>'employee' or new.status<>'pending_ceo'
      or new.resource_type is distinct from 'employee' or new.amount_paise is not null
-     or new.requires_founder or new.risk<>'low' or new.changes<>'[]'::jsonb
+     or new.requires_founder or new.risk<>'low' or new.changes<>'[]'::jsonb or length(trim(new.reason)) not between 10 and 300
    then raise exception 'Invalid leave request' using errcode='42501'; end if;
    select * into e from public.employees where id=new.resource_id and user_id=auth.uid()
      and role='employee' and access_status='active' and employment_status in ('active','on_leave');
@@ -57,8 +58,8 @@ begin
      elsif actor_role='founder' and old.status='pending_founder' and new.status in ('approved','rejected','revision_required') then null;
      else raise exception 'Leave transition not permitted' using errcode='42501'; end if;
      if new.status in ('approved','pending_founder') and not exists(
-       select from public.employees e where e.id=new.resource_id and e.user_id=new.requester_id
-       and e.role='employee' and e.access_status='active' and e.employment_status in ('active','on_leave')
+       select from public.employees emp where emp.id=new.resource_id and emp.user_id=new.requester_id
+       and emp.role='employee' and emp.access_status='active' and emp.employment_status in ('active','on_leave')
      ) then raise exception 'Employee access inactive' using errcode='42501'; end if;
      if new.status in ('rejected','withdrawn') then delete from private.leave_request_days where request_id=new.id; end if;
    end if;
