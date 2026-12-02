@@ -1,5 +1,5 @@
 # THG — Consolidated Pending Work Register
-Updated: 2 December 2026 | Roadmap position: Step 22 of proposed 30
+Updated: 2 December 2026 | Roadmap position: Step 23 of proposed 30
 Founder instruction: collect unfinished items from earlier steps and complete them together in a consolidated integration and acceptance batch. Do not silently mark pending work complete. Do not defer security gates for features that would otherwise be activated. Continue on the existing working branch; no production changes or main merge without approval.
 
 ## A. Earlier steps: identity and foundation (through Step 16)
@@ -49,8 +49,15 @@ Founder instruction: collect unfinished items from earlier steps and complete th
 - [ ] Add conversation threads, participant-only direct/group messaging, read receipts, realtime, private attachments, meeting scheduling, announcements/approval and notification integration. No cross-participant surveillance or secret content in notifications/audit.
 - [ ] Verify build and preview, resolve any duplicate communication modules.
 
-## H. Planned remaining roadmap
-23 village office; 24 roles and permissions; 25 central approvals; 26 finance and investment; 27 marketing/ads/promotions; 28 business management and analytics; 29 automation/notifications/security; 30 full QA and deployment.
+## H. Step 23 — Village office
+- [ ] Verify live office directory on Founder and CEO routes under RLS, build, office status filters, allocation dates and unassigned counts. Existing office and assignment records are reused; no office created by this step.
+- [ ] Reconcile employees.office_id with dated office_assignments; define primary office versus temporary assignment, office transfers and manager permissions. Directory currently combines these two sources and is not proof of physical presence.
+- [ ] Confirm Surmoli planned head office through existing central office creation approval, then enable approved office records; implement audited staff allocation, office changes and closure.
+- [ ] Add tourist registration with minimum necessary personal data and consent, service requests, field verification, local business management, office receipts/expenses reconciled with Capital, and office-specific daily reports.
+- [ ] Define emergency escalation, authorized contacts, offline draft handling and delivery acknowledgement; do not imply emergency services are live. Verify role scope, office-level access, audit, and authenticated staging tests.
+
+## I. Planned remaining roadmap
+24 roles and permissions; 25 central approvals; 26 finance and investment; 27 marketing/ads/promotions; 28 business management and analytics; 29 automation/notifications/security; 30 full QA and deployment.
 These are proposed milestones, not proof of completion; inspect existing modules before adding new code. Payroll calculations must remain gated until approved salary, leave, attendance and statutory rules are validated.
 
 ## Consolidated batch acceptance
