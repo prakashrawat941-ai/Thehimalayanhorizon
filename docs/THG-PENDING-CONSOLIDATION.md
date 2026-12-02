@@ -1,5 +1,5 @@
 # THG — Consolidated Pending Work Register
-Updated: 2 December 2026 | Roadmap position: Step 25 of proposed 30
+Updated: 2 December 2026 | Roadmap position: Step 26 of proposed 30
 Founder instruction: collect unfinished items from earlier steps and complete them together in a consolidated integration and acceptance batch. Do not silently mark pending work complete. Do not defer security gates for features that would otherwise be activated. Continue on the existing working branch; no production changes or main merge without approval.
 
 ## A. Earlier steps: identity and foundation (through Step 16)
@@ -70,8 +70,15 @@ Founder instruction: collect unfinished items from earlier steps and complete th
 - [ ] Bridge remaining legacy work flows with the central engine without losing history or enabling duplicate actions. Implement category-specific execution for CMS, listings, partner/hiring/termination, role changes, finance and marketing only after approval; generic recorded decisions are not executed business changes.
 - [ ] Add employee request scope, SLA and reminder/escalation policies, end-to-end review/return/resubmit/apply tests, concurrency/version and replay checks, audit, RLS and preview/CI verification.
 
-## K. Planned remaining roadmap
-26 finance and investment; 27 marketing/ads/promotions; 28 business management and analytics; 29 automation/notifications/security; 30 full QA and deployment.
+## K. Step 26 — Finance and investment
+- [ ] Verify Founder expenditure/investment and CEO expenditure request register, role-specific visibility, amount formatting, search/status filter, 50-record limit and actual signed-in staging/CI. Existing approvals are the source; these are requested amounts, not ledger balances or payment evidence.
+- [ ] Establish canonical accounting records and approved accounting policies: chart of accounts, expense evidence, revenue recognition, investment and investor register, capital allocations, budgets, payables, refunds, commissions and settlement reconciliation.
+- [ ] Implement controlled accounting posting and correction workflows with audit, immutable approved transaction snapshots, idempotency and segregation of approval, execution and payment; no bank transfer or payment activated by Step 26.
+- [ ] Build reconciled financial statements, period-based P&L, cash-flow and investor reports, audited export, least-privilege finance access and tests. Avoid treating booking value or approval amounts as realized revenue.
+- [ ] Preserve existing booking/commission reporting and reconcile legacy finance requests; confirm statutory/accounting requirements with qualified reviewers before operational activation.
+
+## L. Planned remaining roadmap
+27 marketing/ads/promotions; 28 business management and analytics; 29 automation/notifications/security; 30 full QA and deployment.
 These are proposed milestones, not proof of completion; inspect existing modules before adding new code. Payroll calculations must remain gated until approved salary, leave, attendance and statutory rules are validated.
 
 ## Consolidated batch acceptance
