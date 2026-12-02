@@ -17,7 +17,7 @@ export function Header({ lang, labels, roles, brandName, brandSub }) {
       <Link className="brand" href="/">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="logo-mark" src="/img/brand/mark.png" alt="" width={44} height={42}/>
-        <span className="brand-text"><span className="brand-name">{brandName}</span><span className="brand-sub">{brandSub}</span></span>
+        <span className="brand-text"><span className="brand-name">{path === '/' ? (lang === 'hi' ? 'घूमो पहाड़' : 'Ghumo Pahad') : brandName}</span><span className="brand-sub">{path === '/' ? (lang === 'hi' ? 'द हिमालयन होराइज़न की ओर से' : 'by The Himalayan Horizon') : brandSub}</span></span>
       </Link>
       <nav className="topnav" aria-label="Main">
         {nav.map(([href, label, ic]) => (<Link key={href} href={href} className={isActive(path, href) ? 'active' : undefined} aria-current={isActive(path, href) ? 'page' : undefined}>
