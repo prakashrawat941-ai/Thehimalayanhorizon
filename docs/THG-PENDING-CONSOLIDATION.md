@@ -127,6 +127,13 @@ These are proposed milestones, not proof of completion; inspect existing modules
 - Staging catalog confirmed no anonymous EXECUTE on management_role, require_member, attendance_checkout and four Digital ID RPCs; authenticated EXECUTE is allowed for the public RPCs and management_role, not require_member. These catalog checks are not end-to-end authorization tests. Canonical DB access helper candidate remains unapplied pending regression.
 - [ ] Complete trusted distributed login rate limiting, direct RPC active-role enforcement, internal privacy-safe QR design, actual signed-in tests, CI and preview checks. Keep activation disabled until acceptance. No database or production writes in this checkpoint.
 
+
+## Batch A — employee login abuse-control checkpoint
+- Staging inspection found no reusable dedicated employee-login rate limiter; cab booking attempts are unrelated.
+- Added docs/migrations/employee-login-rate-limit-candidate.sql (not applied): atomic service-only reservation, proposed 5 attempts per hashed ID and 300 overall per 10-minute fixed window. Limits are provisional; boundary bursts, targeted lockout and global denial of service require testing and perimeter throttling. No raw IDs or passwords stored. Retention cleanup still required.
+- Server action now rejects before directory lookup if reservation fails; HMAC key must be 64 hex characters in server-only THH_EMPLOYEE_LOGIN_HMAC_KEY. Existing test suite updated for missing and malformed key. No secret or flag configured. Keep disabled until trusted-IP protection, RPC grants, concurrency, retention and signed-in staging acceptance are verified.
+- Digital ID invalidated-state reapplication already exists; wallet reference lookup uses confirmed requester_id column. QR and PDF remain pending. No database writes, production changes or remote test pass claimed in this checkpoint.
+
 ## Consolidated batch acceptance
 1. Reconcile this register with latest branch/PR/migration ledger and approved specs; resolve duplicate implementations.
 2. Complete outstanding backend and UI modules using canonical records and secure role guards.
