@@ -89,16 +89,24 @@ export default async function Home() {
           {s.image_url ? <Cover url={s.image_url} seed="hero" eager className="rf-hero-img"/>
                 : <Photo name={notePhoto('hero')} lang={lang} eager className="rf-hero-img"/>}
           <div className="wrap rf-hero-in">
-            <p className="rf-brand-kicker">{L('GHUMO PAHAD · UTTARAKHAND','घूमो पहाड़ · उत्तराखंड')}</p>
+            <p className="rf-brand-kicker">{L('HIMALAYAN TRAVEL · UTTARAKHAND','हिमालय की यात्रा · उत्तराखंड')}</p>
             <p className="eyebrow">{t('tagline')}</p>
-            <h1>{sTitle(s) || L('Real villages. Real people.', 'असली गाँव। असली लोग।')}</h1>
-            {sSub(s) ? <p className="rf-hero-sub">{sSub(s)}</p> : null}
+            <h1>{L('Ghumo Pahad', 'घूमो पहाड़')}</h1>
+            <p className="gp-home-byline">{L('by The Himalayan Horizon', 'द हिमालयन होराइज़न की ओर से')}</p>
+            <p className="rf-hero-sub">{sSub(s) || L('Stay in a village, share a mountain ride, or take your work to the hills. Plan Uttarakhand your way.', 'गाँव में ठहरें, पहाड़ों में साझा कैब लें या पहाड़ से काम करें। अपनी यात्रा अपने तरीके से बनाएँ।')}</p>
             <div className="rf-hero-actions"><Link className="rf-hero-primary" href="/plan">{L('Plan your journey','अपनी यात्रा बनाएं')}<Icon name="arrow" size={18}/></Link><Link className="rf-hero-secondary" href="/destinations">{L('Explore Uttarakhand','उत्तराखंड खोजें')}</Link></div>
           </div>
         </section>
-        <div className="wrap"><HomeSearch lang={lang} labels={searchLabels(tr)} text={searchText}/></div>
+        <div className="wrap" id="travel-search"><HomeSearch lang={lang} labels={searchLabels(tr)} text={searchText}/></div>
         {!cmsExtras ? <TrustStrip L={L}/> : null}
         <Services tr={tr}/>
+        <section id="travel-packages" className="wrap rf-sec gp-home-packages" aria-labelledby="travel-packages-title">
+          <div className="rf-head">
+            <div><p className="eyebrow">{L('PLAN LESS, EXPLORE MORE', 'कम प्लानिंग, ज़्यादा सफ़र')}</p><h2 id="travel-packages-title">{L('Uttarakhand Travel Packages', 'उत्तराखंड यात्रा पैकेज')}</h2><p className="muted">{L('Start with a curated itinerary and make it your own.', 'तैयार यात्रा प्लान चुनें और उसे अपने हिसाब से बदलें।')}</p></div>
+            <Link className="rf-more" href="/itineraries">{L('View all trip plans', 'सभी यात्रा प्लान देखें')}</Link>
+          </div>
+          {itineraries.length ? <Grid>{itineraries.slice(0, 3).map((it) => <ItineraryCard key={it.id} it={it} tr={tr}/>)}</Grid> : <p className="rf-soft">{L('Packages are not listed yet. You can still build a trip in the planner.', 'पैकेज अभी उपलब्ध नहीं हैं। आप ट्रिप प्लानर में अपनी यात्रा बना सकते हैं।')} <Link href="/plan">{L('Open Trip Planner', 'ट्रिप प्लानर खोलें')}</Link></p>}
+        </section>
       </div>),
         themes: async (s) => {
             const list = await getThemes();
@@ -143,13 +151,6 @@ export default async function Home() {
           {vs.length ? <div className="wrap"><div className="rf-scroll">{vs.map((l) => <PlaceCard key={l.id} l={l} tr={tr}/>)}</div></div> : null}
         </section>);
         },
-        itineraries: async (s) => {
-            const list = (await getItineraries()).slice(0, 6);
-            return (<section className="wrap rf-sec" key={s.id}>
-          <Head title={sTitle(s)} note={sSub(s)} link="/itineraries" label={cta(s)}/>
-          {list.length ? <Grid>{list.map((it) => <ItineraryCard key={it.id} it={it} tr={tr}/>)}</Grid> : <p className="rf-soft">{t('coming_soon')}</p>}
-        </section>);
-        },
         stays: (s) => listingBlock(s, 'homestay', '/homestays'),
         workspaces: async (s) => {
             const list = await getListings('workspace', { limit: 3 });
@@ -158,14 +159,14 @@ export default async function Home() {
             <div className="rf-split-img"><Photo name={notePhoto('workBalcony')} lang={lang} alt={L('A laptop on a wooden balcony desk facing Himalayan valleys', 'हिमालय की घाटियों की ओर लकड़ी की बालकनी डेस्क पर लैपटॉप')}/></div>
             <div>
               <p className="eyebrow">{t('work_eyebrow')}</p>
-              <h2>{sTitle(s) || t('work_h')}</h2>
+              <h2>{L('Work from the Mountains', 'पहाड़ों से काम करें')}</h2>
               <p className="lead">{sSub(s) || t('work_text')}</p>
               <div className="rf-feats">
                 <Feature icon="wifi" title={t('w_wifi')} sub={t('w_wifi_sub')}/>
                 <Feature icon="desk" title={t('w_desk')} sub={t('w_desk_sub')}/>
                 <Feature icon="leaf" title={t('w_calm')} sub={t('w_calm_sub')}/>
               </div>
-              <Link className="btn btn-ghost" href="/workspaces">{cta(s, t('workspaces'))}<Icon name="arrow" size={16}/></Link>
+              <Link className="btn btn-ghost" href="/workspaces">{L('Explore workation stays', 'वर्केशन स्टे देखें')}</Link>
             </div>
           </div>
           {list.length ? <div className="mt"><Grid>{list.map((x) => <ListingCard key={x.id} kind="workspace" x={x} tr={tr}/>)}</Grid></div> : null}
@@ -223,7 +224,18 @@ export default async function Home() {
     const contact = settings.contact || {};
     const hasHero = sections.some((s) => s.kind === 'hero');
     ['thali', 'aipan', 'doli', 'bells', 'aipanPlate', 'walk', 'spring', 'summer', 'monsoon', 'autumn', 'winter', 'kumaon'].forEach(notePhoto);
-    return (<div className="home rf-home">
+    return (<div className="home rf-home gp-home">
+      <style>{`
+        .gp-home .gp-home-byline{margin:0 0 12px;color:#fff;font-weight:650;font-size:clamp(1rem,2.5vw,1.25rem)}
+        .gp-home .rf-hero h1{font-size:clamp(2.6rem,10vw,6.2rem)}
+        .gp-home .rf-svc a:last-child{grid-column:1/-1}
+        .gp-home .gp-home-packages,#travel-search{scroll-margin-top:100px}
+        .gp-home .gp-home-culture{display:flex;align-items:center;gap:11px;color:#9f351f;margin-bottom:20px}
+        .gp-home .gp-home-culture::before,.gp-home .gp-home-culture::after{content:'';width:42px;border-top:1px solid currentColor}
+        .gp-home .gp-home-culture span{width:7px;height:7px;border:1px solid currentColor;transform:rotate(45deg)}
+        .gp-home .gp-home-culture span:nth-child(2){width:12px;height:12px;background:#f6e5df}
+        @media(min-width:900px){.gp-home .rf-svc{grid-template-columns:repeat(5,minmax(0,1fr))}.gp-home .rf-svc a:last-child{grid-column:auto}}
+      `}</style>
       {!hasHero ? blocks.hero({ id: 'fallback-hero', title: '', title_hi: '' }) : null}
       {rendered}
       {!cmsExtras ? ['season', 'map', 'sample_plan', 'today_rides'].map((k) => extraBlocks[k]({ id: `fixed-${k}`, kind: k })) : null}
@@ -250,7 +262,8 @@ function Services({ tr }) {
       {item('/cab', 'car', 'blue', L('Instant Cab', 'इंस्टेंट कैब'))}
       {item('/plan', 'map', 'green', L('Trip Planner', 'ट्रिप प्लानर'))}
       {item('/homestays', 'house', 'amber', L('Homestays', 'होमस्टे'))}
-      {item('/workspaces', 'desk', 'violet', L('Workations', 'वर्केशन'))}
+      {item('/workspaces', 'desk', 'violet', L('Workation Stays', 'वर्केशन स्टे'))}
+      <Link href="#travel-packages"><i className="rf-tone-blue"><Icon name="mountain" size={26}/></i>{L('Packages', 'पैकेज')}</Link>
     </nav>);
 }
 function Culture({ tr }) {
@@ -264,7 +277,8 @@ function Culture({ tr }) {
         ['walk', L('Village walks', 'गाँव की सैर'), L('Paths, fields and old houses', 'पगडंडियाँ, खेत और पुराने घर')],
     ];
     return (<section className="wrap rf-sec">
-      <Head eyebrow={t('culture_eyebrow')} title={t('culture_h')} link="/village-tours" label={t('culture_btn')}/>
+      <div className="gp-home-culture" aria-hidden="true"><span/><span/><span/></div>
+      <Head eyebrow={t('culture_eyebrow')} title={L('Aipan & Life in the Pahad', 'ऐपण और पहाड़ का जीवन')} note={L('Kumaoni folk art, local food and the traditions that make a village feel like home.', 'कुमाऊँ की लोक कला, पहाड़ी खाने और गाँव की परंपराओं को करीब से जानें।')} link="/village-tours" label={t('culture_btn')}/>
       <div className="rf-culture">
         {cards.map(([p, title, sub]) => <Tile key={p} link="/village-tours" photo={p} lang={lang} title={title} sub={sub}/>)}
       </div>
