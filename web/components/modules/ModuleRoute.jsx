@@ -8,6 +8,8 @@ import { WorkforceDirectory } from './WorkforceDirectory';
 import { PayrollPlanning } from './PayrollPlanning';
 import { ActivitySummary } from './ActivitySummary';
 import { ConnectQueries } from './ConnectQueries';
+import { VillageOfficeDirectory } from './VillageOfficeDirectory';
+import { loadVillageOffices } from '@/lib/management/village-offices';
 import { loadActivitySummary } from '@/lib/management/activity-summary.mjs';
 import { loadWorkforceDirectory } from '@/lib/management/workforce-directory';
 
@@ -59,12 +61,14 @@ export async function ModuleRoute({ role, moduleKey }) {
   const queries = moduleKey==='connect' && process.env.THG_CONNECT_QUERIES==='enabled'
     ? await db.from('thg_connect_queries').select('id,sender_id,recipient_id,sender_role,recipient_role,subject,body,created_at,reply,replied_at').or('sender_id.eq.'+user.id+',recipient_id.eq.'+user.id).order('created_at',{ascending:false}).limit(100)
     : null;
-  const [directory,activitySummary] = await Promise.all([
+  const [directory,activitySummary,officeDirectory] = await Promise.all([
     moduleKey==='workforce' ? loadWorkforceDirectory(db,role) : null,
-    moduleKey==='workforce' && ['founder','ceo'].includes(role) ? loadActivitySummary(db,role) : null
+    moduleKey==='workforce' && ['founder','ceo'].includes(role) ? loadActivitySummary(db,role) : null,
+    moduleKey==='village' && ['founder','ceo'].includes(role) ? loadVillageOffices(db,role) : null
   ]);
   return <>
     {directory && <WorkforceDirectory directory={directory} role={role} lang={lang}/>}
+    {officeDirectory && <VillageOfficeDirectory directory={officeDirectory} role={role} lang={lang}/>}
     {activitySummary && <ActivitySummary summary={activitySummary} lang={lang}/>}
     {queries && <ConnectQueries role={role} userId={user.id} rows={queries.data||[]} connected={!queries.error} lang={lang}/>}
     {moduleKey==='capital' && role==='founder' && <PayrollPlanning lang={lang}/>}
