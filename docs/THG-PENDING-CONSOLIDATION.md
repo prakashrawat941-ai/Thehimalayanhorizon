@@ -1,5 +1,5 @@
 # THG — Consolidated Pending Work Register
-Updated: 2 December 2026 | Roadmap position: Step 26 of proposed 30
+Updated: 2 December 2026 | Roadmap position: Step 27 of proposed 30
 Founder instruction: collect unfinished items from earlier steps and complete them together in a consolidated integration and acceptance batch. Do not silently mark pending work complete. Do not defer security gates for features that would otherwise be activated. Continue on the existing working branch; no production changes or main merge without approval.
 
 ## A. Earlier steps: identity and foundation (through Step 16)
@@ -77,8 +77,15 @@ Founder instruction: collect unfinished items from earlier steps and complete th
 - [ ] Build reconciled financial statements, period-based P&L, cash-flow and investor reports, audited export, least-privilege finance access and tests. Avoid treating booking value or approval amounts as realized revenue.
 - [ ] Preserve existing booking/commission reporting and reconcile legacy finance requests; confirm statutory/accounting requirements with qualified reviewers before operational activation.
 
-## L. Planned remaining roadmap
-27 marketing/ads/promotions; 28 business management and analytics; 29 automation/notifications/security; 30 full QA and deployment.
+## L. Step 27 — Marketing, ads and promotions
+- [ ] Verify Founder and Co-Founder marketing request register, RLS scope, role-specific approval links, requested budget amounts, status filters and signed-in preview; the shared register reads up to 50 requests and creates no actual campaigns.
+- [ ] Implement canonical campaign, ad placement, sponsored listing, creative asset, offer and referral records, approved budgets and schedules, publication workflow and clear sponsored-content labels.
+- [ ] Ensure approved decisions do not automatically publish or spend. Add authorized execution, spend limits, reconciliation, cancellation and duplicate prevention before external ad integrations.
+- [ ] Add human-reviewed AI content drafts, server-side provider credentials, rate limits, privacy-safe attribution, opt-in campaign notifications and verified campaign analytics (impressions, clicks, conversion, actual spend and ROAS).
+- [ ] Verify coupon eligibility, usage caps, booking price consistency and refund treatment; do not activate promotion discounts or paid placements until backend and tests are accepted.
+
+## M. Planned remaining roadmap
+28 business management and analytics; 29 automation/notifications/security; 30 full QA and deployment.
 These are proposed milestones, not proof of completion; inspect existing modules before adding new code. Payroll calculations must remain gated until approved salary, leave, attendance and statutory rules are validated.
 
 ## Consolidated batch acceptance
