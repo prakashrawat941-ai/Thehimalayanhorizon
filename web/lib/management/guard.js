@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { requireUser } from '@/lib/account';
+import { isActiveManagementIdentity } from './access-validation.mjs';
 
 async function getMembership(ctx) {
   const { data: member, error } = await ctx.db.from('management_members')
@@ -13,8 +14,7 @@ async function hasActiveIdentity(ctx, role) {
   const {data,error}=await ctx.db.from('employees')
     .select('role,access_status,employment_status').eq('user_id',ctx.user.id).maybeSingle();
   if(error) throw new Error('Corporate identity unavailable');
-  return data?.role===role && data.access_status==='active' &&
-    ['active','on_leave'].includes(data.employment_status);
+  return isActiveManagementIdentity(data,role);
 }
 
 async function hasMfa(ctx) {
