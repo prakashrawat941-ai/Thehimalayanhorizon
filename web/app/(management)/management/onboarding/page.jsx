@@ -7,6 +7,7 @@ import { loadEmployeeIdentity } from '@/lib/management/identity';
 import { getT } from '@/lib/i18n/server';
 import Mfa from '../Mfa';
 import { DigitalIdentity } from '@/components/dash/management/DigitalIdentity';
+import { DigitalIdApplication } from '@/components/dash/management/DigitalIdApplication';
 import { ProfileForm, PasswordForm } from '@/app/(public)/account/profile/ProfileForms';
 import '@/app/dash.css';
 
@@ -25,6 +26,12 @@ export default async function Onboarding() {
   const verified = await requireManagement(member.role, '/management/onboarding');
   if (verified.mfaNeeded) return <main className="container"><h1>{L('Corporate onboarding','कॉर्पोरेट ऑनबोर्डिंग')}</h1><p>{L('Set up or verify your authenticator before editing company profile details.','कंपनी प्रोफ़ाइल संपादित करने से पहले ऑथेंटिकेटर सत्यापित करें।')}</p><Mfa lang={lang}/></main>;
   const { identity, unavailable } = await loadEmployeeIdentity(verified.db, verified.user.id);
+  let digitalIdState = null;
+  // Do not expose submission before the matching database migration passes staging acceptance.
+  if (process.env.THH_DIGITAL_ID_APPLICATION === 'enabled' && identity?.access_status === 'active') {
+    const { data, error } = await verified.db.rpc('my_digital_id');
+    if (!error && data && typeof data.status === 'string') digitalIdState = data;
+  }
   const text = {
     name:t('name'), phone:t('phone'), email:t('email'), save:t('save'), saved:t('saved'), loading:t('loading'),
     phone_note:L('Use your current contact number.','अपना वर्तमान संपर्क नंबर दें।'),
@@ -50,6 +57,7 @@ export default async function Onboarding() {
       {verified.profile ? <ProfileForm profile={verified.profile} email={verified.user.email || ''} text={text}/> : <p role="status">{L('Profile unavailable. Refresh or contact support.','प्रोफ़ाइल उपलब्ध नहीं है। फिर कोशिश करें या सहायता लें।')}</p>}
     </section>
     <DigitalIdentity identity={identity} lang={lang}/>
+    <DigitalIdApplication state={digitalIdState} lang={lang} role={member.role}/>
     {!identity && <section className="dsx-card"><h2>{L('Digital ID card','डिजिटल आईडी कार्ड')}</h2><p>{L('No identity record available. No card has been issued.','पहचान रिकॉर्ड उपलब्ध नहीं है। कार्ड जारी नहीं हुआ है।')}</p></section>}
     <p className="muted">{L('This guided setup does not enforce completion. Save each form before continuing.','यह मार्गदर्शित सेटअप पूरा करना अनिवार्य नहीं करता। आगे बढ़ने से पहले हर फ़ॉर्म सेव करें।')}</p>
     <Link className="btn" href={path}>{L('Open my dashboard','मेरा डैशबोर्ड खोलें')}</Link>
