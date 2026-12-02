@@ -6,6 +6,8 @@ import { MODULE_PATH, ROLE_BASE, sectionsFor } from '@/lib/modules/modules';
 import { ModuleWorkspace } from './ModuleWorkspace';
 import { WorkforceDirectory } from './WorkforceDirectory';
 import { PayrollPlanning } from './PayrollPlanning';
+import { ActivitySummary } from './ActivitySummary';
+import { loadActivitySummary } from '@/lib/management/activity-summary.mjs';
 import { loadWorkforceDirectory } from '@/lib/management/workforce-directory';
 
 // Which existing management_work view each role's live approval queue uses (lib/dash/management-live.js).
@@ -53,9 +55,13 @@ export async function ModuleRoute({ role, moduleKey }) {
     employeeId: identity.employee_id || null,
   };
 
-  const directory = moduleKey === 'workforce' ? await loadWorkforceDirectory(db, role) : null;
+  const [directory,activitySummary] = await Promise.all([
+    moduleKey==='workforce' ? loadWorkforceDirectory(db,role) : null,
+    moduleKey==='workforce' && ['founder','ceo'].includes(role) ? loadActivitySummary(db,role) : null
+  ]);
   return <>
     {directory && <WorkforceDirectory directory={directory} role={role} lang={lang}/>}
+    {activitySummary && <ActivitySummary summary={activitySummary} lang={lang}/>}
     {moduleKey==='capital' && role==='founder' && <PayrollPlanning lang={lang}/>}
     <ModuleWorkspace role={role} moduleKey={moduleKey} lang={lang} live={live} me={me} decide={decide} />
   </>;
