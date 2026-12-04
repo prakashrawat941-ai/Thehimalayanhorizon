@@ -177,8 +177,8 @@ export function TripReport({ d, places = [], locations = [], listings = [], lang
 
       <section className="section small muted">
         <h2>{L('Data sources', 'जानकारी के स्रोत')}</h2>
-        <p>{L('Roads: OpenStreetMap contributors via OSRM. Weather: Open-Meteo (forecast up to 16 days; later dates use past years’ averages). Places, stays and itineraries: The Himalayan Horizon database (approved listings only). All costs are estimates.',
-          'सड़कें: OpenStreetMap (OSRM)। मौसम: Open-Meteo (16 दिन तक पूर्वानुमान; उसके बाद पिछले सालों का औसत)। जगहें, होमस्टे और प्लान: द हिमालयन होराइज़न डेटाबेस (सिर्फ़ मंज़ूर लिस्टिंग)। सारे ख़र्च अनुमान हैं।')}</p>
+        <p>{L('Roads: OpenStreetMap contributors via OSRM. Weather: Open-Meteo (forecast up to 16 days; later dates use past years’ averages). Places, stays and itineraries: Ghumo Pahad database (approved listings only). All costs are estimates.',
+          'सड़कें: OpenStreetMap (OSRM)। मौसम: Open-Meteo (16 दिन तक पूर्वानुमान; उसके बाद पिछले सालों का औसत)। जगहें, होमस्टे और प्लान: घूमो पहाड़ डेटाबेस (सिर्फ़ मंज़ूर लिस्टिंग)। सारे ख़र्च अनुमान हैं।')}</p>
       </section>
       <p className="small muted">{people} {L('traveller(s)', 'यात्री')}</p>
     </article>

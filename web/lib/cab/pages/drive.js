@@ -26,8 +26,8 @@ const isActive = (r) => r.status === 'started' || (['open', 'full'].includes(r.s
 const canPublish = (profile) => profile?.is_verified || isAdmin();
 const verifyNote = () => h('div', { class: 'soft-note warn verify-note' }, icon('shield', 18),
   h('div', {}, h('strong', {}, L('Waiting for verification', 'वेरिफ़िकेशन का इंतज़ार')),
-    h('p', { class: 'small' }, L('The Himalayan Horizon team checks every driver before their first ride. You can complete your profile and vehicle now; publishing opens after approval.',
-      'हर ड्राइवर की पहली राइड से पहले द हिमालयन होराइज़न टीम जाँच करती है। अभी प्रोफ़ाइल और गाड़ी पूरी कर लें; मंज़ूरी के बाद राइड डाल पाएँगे।'))));
+    h('p', { class: 'small' }, L('Ghumo Pahad team checks every driver before their first ride. You can complete your profile and vehicle now; publishing opens after approval.',
+      'हर ड्राइवर की पहली राइड से पहले घूमो पहाड़ टीम जाँच करती है। अभी प्रोफ़ाइल और गाड़ी पूरी कर लें; मंज़ूरी के बाद राइड डाल पाएँगे।'))));
 
 // Start (up to 3 hours before departure, with confirmed passengers) and Complete.
 function lifecycle(r, confirmedCount) {

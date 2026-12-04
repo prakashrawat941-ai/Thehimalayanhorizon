@@ -18,7 +18,7 @@ export function PhotoCredits({ names, L }) {
             {L(', via Wikimedia Commons', ', विकिमीडिया कॉमन्स से')}
           </li>
         ))}
-        {owned ? <li>{L('Other photos: The Himalayan Horizon.', 'बाकी फ़ोटो: द हिमालयन होराइज़न।')}</li> : null}
+        {owned ? <li>{L('Other photos: Ghumo Pahad.', 'बाकी फ़ोटो: घूमो पहाड़।')}</li> : null}
       </ul>
     </details>
   );

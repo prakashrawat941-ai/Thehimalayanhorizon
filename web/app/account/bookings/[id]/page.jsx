@@ -34,7 +34,7 @@ export default async function Voucher({ params }) {
           <span className="brand">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/img/brand/mark.png" alt="" width={40} height={38} />
-            <span><strong>The Himalayan Horizon</strong><br /><small className="muted">{L('Homestay booking voucher', 'होमस्टे बुकिंग वाउचर')}</small></span>
+            <span><strong>Ghumo Pahad</strong><br /><small className="muted">{L('Homestay booking voucher', 'होमस्टे बुकिंग वाउचर')}</small></span>
           </span>
           <span className="ac-vc-code" aria-label={L('Booking ID', 'बुकिंग आईडी')}>{b.booking_code}</span>
         </header>

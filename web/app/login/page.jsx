@@ -17,7 +17,7 @@ export default async function LoginPage({ searchParams }) {
     const who = /^\/partner/.test(next) ? 'partner' : /^\/drive/.test(next) ? 'driver' : /^\/cab/.test(next) ? 'cab' : /^\/admin/.test(next) ? 'admin' : null;
     const CTX = {
         partner: [L('Join as a partner', 'पार्टनर बनें'), L('Sign in, then add your homestay, cab or village tour details.', 'लॉगिन करें, फिर अपने होमस्टे, कैब या टूर की जानकारी भरें।')],
-        driver: [L('Drive with The Himalayan Horizon', 'द हिमालयन होराइज़न के साथ गाड़ी चलाएँ'), L('Sign in, then add your profile and vehicle.', 'लॉगिन करें, फिर अपनी प्रोफ़ाइल और गाड़ी जोड़ें।')],
+        driver: [L('Drive with Ghumo Pahad', 'घूमो पहाड़ के साथ गाड़ी चलाएँ'), L('Sign in, then add your profile and vehicle.', 'लॉगिन करें, फिर अपनी प्रोफ़ाइल और गाड़ी जोड़ें।')],
         cab: [L('Sign in to book your seat', 'सीट बुक करने के लिए लॉगिन करें'), L('The ride you chose is waiting for you.', 'आपकी चुनी राइड यहीं इंतज़ार कर रही है।')],
         admin: [L('Admin sign in', 'एडमिन लॉगिन'), L('Use Google with your admin email, or email and password.', 'अपने एडमिन ईमेल वाले Google या ईमेल-पासवर्ड से लॉगिन करें।')],
     };

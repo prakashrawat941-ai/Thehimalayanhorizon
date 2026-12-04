@@ -14,6 +14,15 @@ Owner: Prakash Singh. Frontend and UI: Claude. Backend integration, permissions,
 | Theme v2 (all pages) | Branch `claude/thh-theme-v2`, PR pending the owner's approval. See "Theme v2" below. |
 | Dashboards (area 3) | Merged to main in PR #17 (`a303710`, 27 Nov 2026) at the owner's request, after fixing 4 Codex review findings (booking route order, room counts for tours/workspaces, homestay-only check-in KPI, homestay-only onboarding queue). |
 
+## Ghumo Pahad rebrand + homepage v2 layout (4 Dec 2026, evening)
+
+Owner's decision after seeing the live theme: the site name and logo are **Ghumo Pahad (by The Himalayas Group)**, and the homepage must follow the approved v2 design section by section.
+
+- Brand: header and footer show the owner's Ghumo Pahad logo (`public/img/brand/logo-ghumo-pahad.png`, trimmed from the file the owner supplied). Icons, favicons, PWA icons, apple touch icon, launch screen and `mark.png` use the hexagon emblem cropped from the same logo. New share image `og-image.jpg`. Text "The Himalayan Horizon" → "Ghumo Pahad" in layout metadata, manifest, footer, login, voucher, cab pages, photo credits, trip report. The header no longer reads `settings.brand`; the brand is fixed in code.
+- Homepage (`web/app/page.jsx`) now renders the v2 order: hero + booking tabs (existing `HomeSearch`) + trust list → stories → services → highlight banner → Explore Uttarakhand (4 destinations) → kinds of trip (first 3 themes) → stays + workation cards → Work from Mountain (real workspaces) → trip planner band → where to go by month (`components/home/MonthPicker.jsx`, from each destination's `best_season`) → Pahad Market (labelled "Coming soon"; link to /contact) → culture → partner + how joining works → network map (real OpenStreetMap `ExploreMap`, office star when coordinates are set) → reviews (real data only) → enquiry (existing `ContactForm` + `sendContact` action) and FAQ (from `settings.faqs`).
+- CMS: only the hero row's title, subtitle and image are still read from `home_sections`; other section rows no longer change the homepage order. Removed from the homepage: today's rides, sample plan, season strip, why-us cards, closing CTA (all still exist as components).
+- Market product thumbnails in `public/img/market/` are small crops from the owner's mockup; replace with real product photos when the store opens.
+
 ## Theme v2 (Dec 2026), as implemented
 
 Branch `claude/thh-theme-v2`. Approved by the owner on 4 Dec 2026 from the design canvas https://claude.ai/artifact/P1eSmxyB8cQkPhB9u5YWzC ("Homepage v2"). The owner chose to keep the name **The Himalayan Horizon** and to apply the new theme to **every page**. No change to auth, database schema, RLS, roles or booking transactions.

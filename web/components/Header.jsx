@@ -16,8 +16,7 @@ export function Header({ lang, labels, roles, brandName, brandSub }) {
     return (<header className={isActive(path, '/cab') ? 'topbar cab-topbar' : 'topbar'}>
       <Link className="brand" href="/">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="logo-mark" src="/img/brand/mark.png" alt="" width={44} height={42}/>
-        <span className="brand-text"><span className="brand-name">{brandName}</span><span className="brand-sub">{brandSub}</span></span>
+        <img className="logo-full" src="/img/brand/logo-ghumo-pahad.png" alt={`${brandName} — ${brandSub}`} width={646} height={180}/>
       </Link>
       <nav className="topnav" aria-label="Main">
         {nav.map(([href, label, ic]) => (<Link key={href} href={href} className={isActive(path, href) ? 'active' : undefined} aria-current={isActive(path, href) ? 'page' : undefined}>

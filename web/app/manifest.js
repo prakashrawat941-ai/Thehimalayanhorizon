@@ -1,7 +1,7 @@
 export default function manifest() {
     return {
-        name: 'The Himalayan Horizon',
-        short_name: 'Himalayan Horizon',
+        name: 'Ghumo Pahad',
+        short_name: 'Ghumo Pahad',
         description: 'Discover the Himalayas Beyond the Ordinary. Villages, homestays, trip planner and shared cabs in Uttarakhand.',
         id: '/',
         start_url: '/?source=pwa',

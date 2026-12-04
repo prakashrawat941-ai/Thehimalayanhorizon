@@ -108,7 +108,7 @@ export function trustPanel(rel) {
       stat(rel.reviews ? `★ ${Number(rel.avg_rating).toFixed(1)}` : '—', rel.reviews ? `${rel.reviews} ${L(rel.reviews === 1 ? 'review' : 'reviews', 'रिव्यू')}` : L('No reviews yet', 'अभी कोई रिव्यू नहीं')),
       stat(String(rel.completed_rides), L('Rides completed', 'पूरी राइड')),
       stat(String(rel.passengers_served), L('Passengers served', 'यात्री पहुँचाए')),
-      stat(withThh(rel.member_since), L('With The Himalayan Horizon', 'द हिमालयन होराइज़न के साथ'))),
+      stat(withThh(rel.member_since), L('With Ghumo Pahad', 'घूमो पहाड़ के साथ'))),
     rel.enough_history
       ? h('p', { class: 'trust-note' }, h('span', { class: `rel-chip rel-${rel.level}` }, `${L('Reliability', 'भरोसा')}: ${LEVELS[rel.level] || rel.level} · ${rel.score}/100`),
         rel.cancellation_rate != null ? h('span', { class: 'small muted' }, ` ${L('Cancelled', 'रद्द')} ${Math.round(rel.cancellation_rate * 100)}% ${L('of rides', 'राइड')}`) : null)

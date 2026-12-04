@@ -11,8 +11,8 @@ export function Footer({ tr, signedIn }) {
       <div className="footer-inner">
         <Link className="footer-brand" href="/">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="footer-mark" src="/img/brand/mark.png" alt="" width={48} height={46}/>
-          <span><strong>{L('The Himalayan Horizon', 'द हिमालयन होराइज़न')}</strong><small>{t('tagline')}</small></span>
+          <span className="footer-logo"><img src="/img/brand/logo-ghumo-pahad.png" alt={L('Ghumo Pahad by The Himalayas Group', 'घूमो पहाड़ — द हिमालयाज़ ग्रुप')} width={646} height={180}/></span>
+          <small>{t('tagline')}</small>
         </Link>
         <div className="footer-cols">
           {col(t('explore'), [['/destinations', t('destinations')], ['/villages', t('villages')], ['/experiences', t('experiences')], ['/itineraries', t('itineraries')]])}
@@ -21,7 +21,7 @@ export function Footer({ tr, signedIn }) {
           {col(t('footer_help'), [['/contact', t('contact')], ['/faq', t('faq')], ['/partner/join', t('become_partner')], ['/privacy', t('privacy')], ['/terms', t('terms')]])}
         </div>
         <div className="footer-end">
-          <span className="muted small">© {new Date().getFullYear()} The Himalayan Horizon · {t('footer_note')} · v{APP_VERSION}</span>
+          <span className="muted small">© {new Date().getFullYear()} Ghumo Pahad · The Himalayas Group · {t('footer_note')} · v{APP_VERSION}</span>
           <LangToggle lang={tr.lang} signedIn={signedIn}/>
         </div>
       </div>

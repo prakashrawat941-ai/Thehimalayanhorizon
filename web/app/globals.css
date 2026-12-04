@@ -1664,3 +1664,10 @@ html, body { overflow-x: hidden; }
 .brand-text { min-width: 0; }
 .brand-name { overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 420px) { .brand-name { font-size: .92rem; } .logo-mark { width: 36px; height: 36px; } }
+/* Ghumo Pahad logo (full wordmark image) */
+.logo-full { display: block; height: 46px; width: auto; max-width: 100%; }
+@media (max-width: 420px) { .logo-full { height: 38px; } }
+.footer-brand { flex-direction: column; align-items: flex-start; gap: 10px; }
+.footer-logo { display: inline-block; background: #ffffff; border-radius: 14px; padding: 8px 12px; }
+.footer-logo img { display: block; height: 52px; width: auto; }
+.footer-brand small { max-width: 30ch; }

@@ -61,7 +61,7 @@ export function HomeReviews({ google = {}, reviews = [], L, lang, pick }) {
           </div>
         ) : null}
       </div>
-      {reviews.length ? <p className="rv2-note">{L('Traveller cards are approved reviews written on The Himalayan Horizon.', 'ये कार्ड The Himalayan Horizon पर लिखे गए मंज़ूर रिव्यू हैं।')}</p> : null}
+      {reviews.length ? <p className="rv2-note">{L('Traveller cards are approved reviews written on Ghumo Pahad.', 'ये कार्ड Ghumo Pahad पर लिखे गए मंज़ूर रिव्यू हैं।')}</p> : null}
     </section>
   );
 }
