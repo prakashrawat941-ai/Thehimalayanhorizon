@@ -29,7 +29,7 @@ export function RouteMap({ points = [], legs = [], height = 320, onPick = null, 
       legs.forEach((leg) => {
         const l = pickLeg(leg);
         if (l.error || !l.coords?.length) return;
-        L.polyline(l.coords, { color: leg.ret ? '#8a7a55' : '#1f4d3a', weight: 5, opacity: 0.85, dashArray: leg.ret ? '6 8' : null }).addTo(layer.current);
+        L.polyline(l.coords, { color: leg.ret ? '#8a7a55' : '#075985', weight: 5, opacity: 0.85, dashArray: leg.ret ? '6 8' : null }).addTo(layer.current);
         l.coords.forEach((c) => bounds.push(c));
       });
       pois.filter((p) => p && p.lat != null && (!layers || layers[p.kind]) && POI_STYLE[p.kind]).forEach((p) => {

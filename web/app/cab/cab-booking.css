@@ -8,7 +8,7 @@
   border-radius: 18px;
   box-shadow: 0 7px 26px #2345360a;
 }
-.cab-seat-screen, .cab-own-seats { --seat-green: #2f6b4f; --seat-pine: #1f4d3a; --seat-blue: #1d5f99; --seat-amber: #9a5b00; --seat-slate: #8e9aa6; }
+.cab-seat-screen, .cab-own-seats { --seat-green: #0b6fa4; --seat-pine: #075985; --seat-blue: #1d5f99; --seat-amber: #9a5b00; --seat-slate: #8e9aa6; }
 .cab-seat-panel { padding: 18px clamp(12px, 5vw, 28px); text-align: center; }
 .cab-seat-trip {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
@@ -117,7 +117,7 @@
   border-radius: 6px; background: currentColor; opacity: .16; pointer-events: none;
 }
 .cab-seat-mark { font-size: .62rem; font-weight: 650; line-height: 1; min-height: .7rem; }
-.cab-seat:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 3px 8px #1f4d3a2e; }
+.cab-seat:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 3px 8px #0759852e; }
 .cab-seat:focus-visible { outline: 3px solid var(--seat-blue); outline-offset: 2px; }
 .cab-seat[data-state="selected"] { background: var(--seat-pine); border-color: var(--seat-pine); color: #fff; }
 .cab-seat[data-state="selected"]::after { opacity: .3; }

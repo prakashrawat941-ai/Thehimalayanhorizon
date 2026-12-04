@@ -43,7 +43,9 @@ export function SettingsEditor({ lang, settings }) {
   return (
     <div className="ds-body">
       <Group lang={lang} k="contact" title={L('Contact details', 'संपर्क जानकारी')} initial={settings.contact}
-        fields={[['phone', L('Phone', 'फ़ोन'), 'tel'], ['whatsapp', 'WhatsApp', 'tel', L('With country code, e.g. 91XXXXXXXXXX', 'देश कोड के साथ, जैसे 91XXXXXXXXXX')], ['email', L('Email', 'ईमेल'), 'email'], ['address', L('Address', 'पता')]]} />
+        fields={[['phone', L('Phone', 'फ़ोन'), 'tel'], ['whatsapp', 'WhatsApp', 'tel', L('With country code, e.g. 91XXXXXXXXXX', 'देश कोड के साथ, जैसे 91XXXXXXXXXX')], ['email', L('Email', 'ईमेल'), 'email'], ['address', L('Address', 'पता')], ['office_lat', L('Office latitude', 'ऑफ़िस अक्षांश'), 'number', L('Shows our office on the homepage map, e.g. 29.6', 'होमपेज नक्शे पर ऑफ़िस दिखाने के लिए, जैसे 29.6')], ['office_lng', L('Office longitude', 'ऑफ़िस देशांतर'), 'number', L('e.g. 79.66', 'जैसे 79.66')]]} />
+      <Group lang={lang} k="google_reviews" title={L('Google reviews', 'Google रिव्यू')} initial={settings.google_reviews}
+        fields={[['url', L('Google reviews page (https://…)', 'Google रिव्यू पेज (https://…)'), 'url'], ['write_url', L('Write-a-review link (https://…)', 'रिव्यू लिखने का लिंक (https://…)'), 'url'], ['rating', L('Average rating shown on Google', 'Google पर दिखती औसत रेटिंग'), 'number', L('Copy it exactly from Google, e.g. 4.8', 'Google से जैसी है वैसी लिखें, जैसे 4.8')], ['count', L('Number of Google reviews', 'Google रिव्यू की संख्या'), 'number']]} />
       <Group lang={lang} k="social" title={L('Social links', 'सोशल लिंक')} initial={settings.social}
         fields={[['instagram', 'Instagram (https://…)', 'url'], ['facebook', 'Facebook (https://…)', 'url'], ['youtube', 'YouTube (https://…)', 'url'], ['x', 'X / Twitter (https://…)', 'url']]} />
       <Group lang={lang} k="cab_rules" title={L('Instant Cab rules', 'इंस्टेंट कैब नियम')} initial={settings.cab_rules}

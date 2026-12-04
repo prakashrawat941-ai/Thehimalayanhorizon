@@ -11,7 +11,43 @@ Owner: Prakash Singh. Frontend and UI: Claude. Backend integration, permissions,
 | Guest account (area 9) | Merged to main in PR #26 (27 Nov 2026) at the owner's request, after fixing 2 Codex review findings (next confirmed ride, dialog focus). |
 | Homestay booking (area 8) | Merged to main in PR #25 (`3ac39bf`, 27 Nov 2026) at the owner's request, after fixing 3 Codex review findings (empty date crash, submitted-values summary, dialogs above the header). |
 | Partner portal (area 7) | Merged to main in PR #24 (`8e68aef`, 27 Nov 2026) at the owner's request. |
+| Theme v2 (all pages) | Branch `claude/thh-theme-v2`, PR pending the owner's approval. See "Theme v2" below. |
 | Dashboards (area 3) | Merged to main in PR #17 (`a303710`, 27 Nov 2026) at the owner's request, after fixing 4 Codex review findings (booking route order, room counts for tours/workspaces, homestay-only check-in KPI, homestay-only onboarding queue). |
+
+## Theme v2 (Dec 2026), as implemented
+
+Branch `claude/thh-theme-v2`. Approved by the owner on 4 Dec 2026 from the design canvas https://claude.ai/artifact/P1eSmxyB8cQkPhB9u5YWzC ("Homepage v2"). The owner chose to keep the name **The Himalayan Horizon** and to apply the new theme to **every page**. No change to auth, database schema, RLS, roles or booking transactions.
+
+### What changed
+
+| Area | Change |
+|---|---|
+| Design tokens (`web/app/globals.css` `:root`) | Himalayan blue `#075985` primary (kept under the old `--green` name so every page picks it up), ink `#0f2a43`, cool paper `#f5f8fa`, gold `#b78939` / `#e2b867`, new `--primary*`, `--night`, `--shadow-lift`. Radius 18 / 12. |
+| Type | Display: Bricolage Grotesque 700–800; body: Inter. Devanagari falls back to Mukta in both stacks. Fraunces and Tiro removed from the font link; Caveat kept (still used). |
+| All stylesheets | Old brand greens and warm beige neutrals swapped for the new palette in every `web/app/**/*.css` and in inline colours (`ExploreMap`, `RouteMap`, `CostStep`). Success / warning / error colours kept as they were. Theme-wide overrides are one block at the end of `globals.css` (footer, nav, tab bar, cards, pills, inputs, reduced motion). |
+| Logo and icons | New mark (peaks, sun, gold horizon on blue): `public/icons/logo.svg`, `public/img/brand/mark.png`, `logo-full.jpg`, `emblem.jpg`, `og-image.jpg`, all favicons, PWA icons (normal + maskable), apple touch icon, launch-screen layers. `theme_color` `#075985`. Package version 20.0.0 (new service-worker version). |
+| Header / footer / tab bar | Bolder brand, active states in blue, dark navy footer, tab-bar pill; brand name truncates instead of colliding on narrow phones. |
+| Homepage (`web/app/page.jsx`, `public-refresh.css`) | Bigger hero with slow zoom and entrance motion; services become a scrolling pill rail (8 links); new **Stories** row with full-screen viewer (`components/home/Stories.jsx`); new **highlight banner carousel** (`components/home/PromoBanner.jsx`); workspaces block becomes a lavender **Work from Mountain** band; map retitled **Our Himalayan network** with a star pin for **our office**; new **reviews** section (`components/home/Reviews.jsx`). |
+| Admin → Settings | Contact gets `office_lat` / `office_lng`; new **Google reviews** group (`url`, `write_url`, `rating`, `count`) saved to `site_settings.google_reviews` with the same upsert as the other groups. |
+| Data | New `getRecentReviews()` in `lib/data.js`: latest 6 approved `destination_reviews` with non-empty text and the location's slug/name, under the existing read policy. |
+
+### Rules kept
+
+- Story and banner copy only states how the site already works (host confirms requests, team approves listings, drivers publish seats, pay the driver directly).
+- The office pin appears only when an admin enters its coordinates; the Google box only when an admin enters a link or a rating with a count; traveller cards only from approved reviews. With none of these, the reviews section is not rendered.
+- Stories and the banner stop auto-advancing for visitors who ask for reduced motion; the banner pauses on hover/focus; the story viewer has Esc / arrow keys and returns focus.
+
+### Pending items: theme v2
+
+- TV1. Owner/admin: enter the office address (Surmoli, Almora) and its latitude/longitude in Admin → Settings → Contact so the star appears on the map.
+- TV2. Owner/admin: enter the Google Business Profile reviews link, write-a-review link, rating and count in Admin → Settings → Google reviews. Live Google reviews (Places API) would be backend work; not built.
+- TV3. Codex: visual pass of signed-in areas (partner, admin, CEO, account, cab booking) in staging; they get the new tokens but were not opened in a browser here.
+
+### Checks run: theme v2
+
+- Transpile check (esbuild) of every changed and new JS/JSX file.
+- Local harness (not committed): the real homepage, header, footer and tab bar bundled with esbuild, stubbed Supabase/data/auth and invented rows, EN and HI at 360, 390 and 1280 px: no horizontal scroll, no page errors.
+- Not run: `next build` locally (no network for npm install; relies on CI), no signed-in Supabase test, story viewer and carousel interaction not exercised in a browser.
 
 ## Design previews (claude.ai artifacts, private to the owner)
 

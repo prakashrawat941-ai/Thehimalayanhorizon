@@ -31,6 +31,9 @@ export const getItineraries = cache(() => rows(publicDb().from('itineraries').se
 export const getItinerary = cache((slug) => one(publicDb().from('itineraries').select('*').eq('slug', slug).eq('is_published', true).maybeSingle()));
 export const getReviews = cache((locationId) => rows(publicDb().from('destination_reviews').select('id, rating, body, created_at')
     .eq('location_id', locationId).eq('status', 'approved').order('created_at', { ascending: false }).limit(20)));
+// Latest approved destination reviews with text, for the homepage (same read policy as getReviews).
+export const getRecentReviews = cache(() => rows(publicDb().from('destination_reviews').select('id, rating, body, created_at, locations(slug, name, name_hi)')
+    .eq('status', 'approved').neq('body', '').order('created_at', { ascending: false }).limit(6)));
 export const getPlaces = cache(() => rows(publicDb().from('places').select('id, name, name_hi, district, region, kind, lat, lng, aliases, location_id').eq('is_active', true).order('name')));
 export const KINDS = {
     homestay: { table: 'homestays', route: '/homestays', nameField: 'name', priceField: 'price_per_night', unit: 'per_night' },

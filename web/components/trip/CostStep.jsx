@@ -39,7 +39,7 @@ export function CostStep({ d, b, auto, defaults, lang, update, onBack, onNext })
     chips: [has(mine, 'tolls') ? L('Your value', 'आपका मान') : auto.tollInfo ? L(`${auto.tollInfo.count} plaza(s) on your route${auto.tollInfo.unknown ? ` · ${auto.tollInfo.unknown} rate(s) unknown` : ''}`, `रास्ते पर ${auto.tollInfo.count} प्लाज़ा${auto.tollInfo.unknown ? ` · ${auto.tollInfo.unknown} का रेट पता नहीं` : ''}`) : L('Toll data not connected yet', 'टोल डेटा अभी जुड़ा नहीं')],
     warn: !has(mine, 'tolls') && (!auto.tollInfo || auto.tollInfo.unknown > 0) });
   const st = src('stay_per_night', '');
-  rows.push({ k: 'stay', ic: '🛏', bg: '#e7f2ec', t: L('Stay', 'रुकना'), keys: [['stay_per_night', L('Per room per night (₹)', 'प्रति कमरा प्रति रात (₹)')], ['rooms', L('Rooms per night', 'हर रात कमरे')]],
+  rows.push({ k: 'stay', ic: '🛏', bg: '#e6f1f8', t: L('Stay', 'रुकना'), keys: [['stay_per_night', L('Per room per night (₹)', 'प्रति कमरा प्रति रात (₹)')], ['rooms', L('Rooms per night', 'हर रात कमरे')]],
     chips: [st ? st[1] : L('Rate needed', 'रेट चाहिए'), has(mine, 'rooms') ? L('Your rooms', 'आपके कमरे') : L('Rooms: 2 people per room', 'कमरे: 2 लोग प्रति कमरा')], warn: !st && b.nights > 0 });
   const fd = src('food_per_person_day', '');
   rows.push({ k: 'food', ic: '🍲', bg: '#fdf1dc', t: L('Food', 'खाना'), keys: [['food_per_person_day', L('Per person per day (₹)', 'प्रति व्यक्ति प्रति दिन (₹)')]], chips: [fd ? fd[1] : L('Rate needed', 'रेट चाहिए')], warn: !fd });

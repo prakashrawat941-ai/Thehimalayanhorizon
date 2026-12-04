@@ -9,7 +9,7 @@ export default function manifest() {
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#ffffff',
-        theme_color: '#1f4d3a',
+        theme_color: '#075985',
         lang: 'hi',
         categories: ['travel', 'lifestyle'],
         icons: [

@@ -1,11 +1,14 @@
 import Link from 'next/link';
 import { getT } from '@/lib/i18n/server';
 import { getSession } from '@/lib/auth';
-import { getHomeSections, getItineraries, getListings, getLocations, getSettings, getThemes } from '@/lib/data';
+import { getHomeSections, getItineraries, getListings, getLocations, getRecentReviews, getSettings, getThemes } from '@/lib/data';
 import { inr, listingSlug } from '@/lib/format';
 import { TrustStrip, SeasonNow, SamplePlan, TodayRides } from '@/components/home/Extras';
 import { ExploreMap } from '@/components/home/ExploreMap';
 import { WhatsAppButton } from '@/components/home/WhatsAppButton';
+import { Stories } from '@/components/home/Stories';
+import { PromoBanner } from '@/components/home/PromoBanner';
+import { HomeReviews } from '@/components/home/Reviews';
 import { istMonth, seasonOf, goodIn } from '@/lib/home/season';
 import { getTodayRides } from '@/lib/home/rides';
 import { Icon } from '@/components/Icon';
@@ -53,7 +56,7 @@ export default async function Home() {
     const [sections, session] = await Promise.all([getHomeSections(), getSession()]);
     const signedIn = !!session.user;
     // Homepage extras: live, real data only; each block shows a clear empty state.
-    const [locations, stays, itineraries, rides, settings] = await Promise.all([getLocations(), getListings('homestay'), getItineraries(), getTodayRides(), getSettings()]);
+    const [locations, stays, itineraries, rides, settings, reviews] = await Promise.all([getLocations(), getListings('homestay'), getItineraries(), getTodayRides(), getSettings(), getRecentReviews()]);
     const month = istMonth();
     const season = seasonOf(month);
     const seasonPlaces = locations.filter((l) => l.kind !== 'transport_hub' && goodIn(l.best_season, month)).slice(0, 6);
@@ -64,6 +67,14 @@ export default async function Home() {
         ...stays.map((h) => { const l = locById.get(h.location_id); return l && l.lat != null && l.lng != null ? { id: `h-${h.id}`, kind: 'stay', name: h.name, sub: L(`Near ${pick(l, 'name')}`, `${pick(l, 'name')} के पास`) + (h.price_per_night ? ` · ${inr(h.price_per_night)} / ${L('night', 'रात')}` : ''),
             lat: l.lat, lng: l.lng, href: `/homestays/${listingSlug(h.name || 'stay', h.id)}`, plan: null } : null; }).filter(Boolean),
     ];
+    // Our own office, shown as a star when an admin has entered its coordinates (Admin → Settings → Contact).
+    const contactInfo = settings.contact || {};
+    const officeLat = Number(contactInfo.office_lat), officeLng = Number(contactInfo.office_lng);
+    if (Number.isFinite(officeLat) && Number.isFinite(officeLng) && officeLat !== 0 && officeLng !== 0) {
+        mapPoints.unshift({ id: 'office', kind: 'office', name: L('Our office — The Himalayan Horizon', 'हमारा ऑफ़िस — द हिमालयन होराइज़न'),
+            sub: [contactInfo.address, L('Trip help desk, local guides, bookings and partner onboarding', 'ट्रिप हेल्प डेस्क, स्थानीय गाइड, बुकिंग और पार्टनर ऑनबोर्डिंग')].filter(Boolean).join(' · '),
+            lat: officeLat, lng: officeLng, href: '/our-office', plan: null });
+    }
     // Once the home_extras migration has run, the five extras are home_sections rows that the
     // Co-founder/Admin can show, hide, reorder and retitle. Before that they keep fixed places.
     const cmsExtras = settings.home_layout?.extras_in_cms === true;
@@ -81,6 +92,35 @@ export default async function Home() {
         go_stays: L('Search stays', 'होमस्टे खोजें'), go_cab: L('Find rides', 'राइड खोजें'), go_plan: L('Plan my trip', 'मेरा ट्रिप प्लान करें'),
         err_route: L('Choose where you start and where you are going.', 'कहाँ से और कहाँ तक, दोनों चुनें।'),
     };
+    const placeHref = (slug) => (locations.some((l) => l.slug === slug) ? `/destinations/${slug}` : '/destinations');
+    const storyItems = [
+        { id: 'munsiyari', photo: 'munsiyari', label: 'Munsiyari', tag: L('Destination', 'जगह'), title: L('Wake up to Panchachuli.', 'पंचाचूली के सामने सुबह।'),
+            text: L('Snow peaks, village trails and homestays at the edge of Kumaon.', 'बर्फ़ीली चोटियाँ, गाँव की पगडंडियाँ और कुमाऊँ के छोर पर होमस्टे।'), cta: L('Explore Munsiyari', 'मुनस्यारी देखें'), href: placeHref('munsiyari') },
+        { id: 'village', photo: 'village', label: L('Homestays', 'होमस्टे'), tag: L('Stay local', 'स्थानीय ठहराव'), title: L('Stay with pahadi families.', 'पहाड़ी परिवारों के साथ ठहरें।'),
+            text: L('Home-cooked food and real village life. Your booking request goes to the host, who confirms it.', 'घर का खाना और असली गाँव की ज़िंदगी। आपका बुकिंग अनुरोध होस्ट के पास जाता है, वही पक्का करते हैं।'), cta: L('Find a homestay', 'होमस्टे खोजें'), href: '/homestays' },
+        { id: 'cab', photo: 'kumaon', label: L('Instant Cab', 'इंस्टेंट कैब'), tag: L('Ride', 'राइड'), title: L('A seat on every mountain road.', 'हर पहाड़ी सड़क पर एक सीट।'),
+            text: L('Drivers publish rides with route, vehicle and seats. Pick your exact seat and pay your share to the driver.', 'ड्राइवर रूट, गाड़ी और सीटों के साथ राइड डालते हैं। अपनी सीट चुनें और अपना हिस्सा ड्राइवर को दें।'), cta: L('Find a ride', 'राइड खोजें'), href: '/cab' },
+        { id: 'almora', photo: 'almora', label: 'Almora', tag: L('Culture', 'संस्कृति'), title: L('Old lanes of Almora.', 'अल्मोड़ा की पुरानी गलियाँ।'),
+            text: L('Temples, bazaars and Kumaoni heritage on foot.', 'मंदिर, बाज़ार और कुमाऊँनी विरासत, पैदल।'), cta: L('Explore Almora', 'अल्मोड़ा देखें'), href: placeHref('almora') },
+        { id: 'food', photo: 'thali', label: L('Pahadi food', 'पहाड़ी खाना'), tag: L('Taste', 'स्वाद'), title: L('Mandua roti, bhatt and local greens.', 'मंडुए की रोटी, भट्ट और पहाड़ी साग।'),
+            text: L('Eat what village kitchens cook every day.', 'वही खाइए जो गाँव की रसोई रोज़ बनाती है।'), cta: L('See village tours', 'गाँव की सैर देखें'), href: '/village-tours' },
+        { id: 'work', photo: 'workBalcony', label: L('Workation', 'वर्केशन'), tag: L('Work', 'काम'), title: L('Your desk, with a view.', 'आपकी डेस्क, नज़ारे के साथ।'),
+            text: L('Mountain workspaces with internet, power backup and quiet rooms.', 'इंटरनेट, पावर बैकअप और शांत कमरों वाले पहाड़ी वर्कस्पेस।'), cta: L('Find a workspace', 'वर्कस्पेस खोजें'), href: '/workspaces' },
+        { id: 'aipan', photo: 'aipan', label: L('Aipan art', 'ऐपण'), tag: L('Craft', 'कला'), title: L('Kumaon’s red-and-white folk art.', 'कुमाऊँ की लाल-सफ़ेद लोक कला।'),
+            text: L('Meet the artists on a village walk.', 'गाँव की सैर में कलाकारों से मिलिए।'), cta: L('See village tours', 'गाँव की सैर देखें'), href: '/village-tours' },
+        { id: 'jageshwar', photo: 'jageshwar', label: 'Jageshwar', tag: L('Temples', 'मंदिर'), title: L('Stone temples in a deodar forest.', 'देवदार के जंगल में पत्थर के मंदिर।'),
+            text: L('One of Kumaon’s oldest temple towns.', 'कुमाऊँ के सबसे पुराने मंदिर-नगरों में से एक।'), cta: L('Explore Jageshwar', 'जागेश्वर देखें'), href: placeHref('jageshwar') },
+        { id: 'partner', photo: 'walk', label: L('Partners', 'पार्टनर'), tag: L('Join us', 'जुड़िए'), title: L('Host travellers with us.', 'हमारे साथ यात्रियों की मेज़बानी करें।'),
+            text: L('Homestays, village tours and workspaces can apply. Our team reviews every listing.', 'होमस्टे, गाँव की सैर और वर्कस्पेस आवेदन कर सकते हैं। हमारी टीम हर लिस्टिंग जाँचती है।'), cta: L('Become a partner', 'पार्टनर बनें'), href: '/partner/join' },
+    ];
+    const bannerSlides = [
+        { id: 'cab', tone: 'blue', photo: 'hero', tag: L('Instant Cab', 'इंस्टेंट कैब'), title: L('Shared seats on mountain roads.', 'पहाड़ी सड़कों पर शेयर्ड सीटें।'),
+            text: L('Local drivers publish rides. Book only the seats you need.', 'स्थानीय ड्राइवर राइड डालते हैं। सिर्फ़ उतनी सीटें बुक करें जितनी चाहिए।'), cta: L('Find a ride', 'राइड खोजें'), href: '/cab' },
+        { id: 'stays', tone: 'pine', photo: 'village', tag: L('Village homestays', 'गाँव के होमस्टे'), title: L('Stay where the hills feel like home.', 'जहाँ पहाड़ घर जैसे लगें, वहाँ ठहरें।'),
+            text: L('Every host is checked by our team. Send a request — the host confirms.', 'हर होस्ट हमारी टीम जाँचती है। अनुरोध भेजें — होस्ट पक्का करते हैं।'), cta: L('Explore homestays', 'होमस्टे देखें'), href: '/homestays' },
+        { id: 'partner', tone: 'night', photo: 'walk', tag: L('Partner with us', 'हमसे जुड़ें'), title: L('Run a homestay, tour or workspace?', 'होमस्टे, टूर या वर्कस्पेस चलाते हैं?'),
+            text: L('Join The Himalayan Horizon network and reach travellers looking for real village stays.', 'द हिमालयन होराइज़न से जुड़िए और असली गाँव में ठहरना चाहने वाले यात्रियों तक पहुँचिए।'), cta: L('Become a partner', 'पार्टनर बनें'), href: '/partner/join' },
+    ];
     const blocks = {
         hero: (s) => (<div key={s.id}>
         <section className="rf-hero">
@@ -95,6 +135,9 @@ export default async function Home() {
         <div className="wrap"><HomeSearch lang={lang} labels={searchLabels(tr)} text={searchText}/></div>
         {!cmsExtras ? <TrustStrip L={L}/> : null}
         <Services tr={tr}/>
+        <Stories items={storyItems.map((x) => ({ ...x, photo: notePhoto(x.photo) }))} lang={lang}
+          labels={{ title: L('Stories', 'स्टोरी'), open: L('Open story', 'स्टोरी खोलें'), close: L('Close story', 'स्टोरी बंद करें'), prev: L('Previous story', 'पिछली स्टोरी'), next: L('Next story', 'अगली स्टोरी'), brand: 'The Himalayan Horizon' }}/>
+        <PromoBanner slides={bannerSlides.map((x) => ({ ...x, photo: notePhoto(x.photo) }))} lang={lang} labels={{ title: L('Highlights', 'ख़ास'), show: L('Show slide', 'स्लाइड दिखाएँ') }}/>
       </div>),
         themes: async (s) => {
             const list = await getThemes();
@@ -149,7 +192,7 @@ export default async function Home() {
         stays: (s) => listingBlock(s, 'homestay', '/homestays'),
         workspaces: async (s) => {
             const list = await getListings('workspace', { limit: 3 });
-            return (<section className="wrap rf-sec" key={s.id}>
+            return (<section className="rf-wfm" key={s.id}><div className="wrap">
           <div className="rf-split">
             <div className="rf-split-img"><Photo name={notePhoto('workBalcony')} lang={lang} alt={L('A laptop on a wooden balcony desk facing Himalayan valleys', 'हिमालय की घाटियों की ओर लकड़ी की बालकनी डेस्क पर लैपटॉप')}/></div>
             <div>
@@ -165,7 +208,7 @@ export default async function Home() {
             </div>
           </div>
           {list.length ? <div className="mt"><Grid>{list.map((x) => <ListingCard key={x.id} kind="workspace" x={x} tr={tr}/>)}</Grid></div> : null}
-        </section>);
+        </div></section>);
         },
         cabs: (s) => (<section className="wrap rf-sec" key={s.id}>
         <div className="rf-cab">
@@ -207,8 +250,8 @@ export default async function Home() {
         trust: (s) => <TrustStrip key={s.id} L={L} title={sTitle(s)} note={sSub(s)}/>,
         season: (s) => <SeasonNow key={s.id} season={season} places={seasonPlaces} L={L} lang={lang} pick={pick} title={sTitle(s)} note={sSub(s)}/>,
         map: (s) => (mapPoints.length ? (<section className="wrap rf-sec" key={s.id}>
-        <Head eyebrow={L('Explore on the map', 'नक्शे पर देखें')} title={sTitle(s) || L('Where is everything?', 'सब कहाँ है?')} note={sSub(s) || L('Published destinations, villages and approved homestays. Tap a pin.', 'प्रकाशित जगहें, गाँव और मंज़ूर होमस्टे। किसी पिन पर टैप करें।')}/>
-        <ExploreMap points={mapPoints} labels={{ all: L('All', 'सभी'), places: L('Places', 'जगहें'), villages: L('Villages', 'गाँव'), stays: L('Homestays', 'होमस्टे'), place: L('Place', 'जगह'), village: L('Village', 'गाँव'), stay: L('Homestay', 'होमस्टे'),
+        <Head eyebrow={L('Explore on the map', 'नक्शे पर देखें')} title={sTitle(s) || L('Our Himalayan network', 'हमारा हिमालयी नेटवर्क')} note={sSub(s) || L('Our office, published destinations, villages and approved homestays on one map. Tap a pin.', 'हमारा ऑफ़िस, प्रकाशित जगहें, गाँव और मंज़ूर होमस्टे — एक नक्शे पर। किसी पिन पर टैप करें।')}/>
+        <ExploreMap points={mapPoints} labels={{ all: L('All', 'सभी'), offices: L('Our office', 'हमारा ऑफ़िस'), office: L('Our office', 'हमारा ऑफ़िस'), places: L('Places', 'जगहें'), villages: L('Villages', 'गाँव'), stays: L('Homestays', 'होमस्टे'), place: L('Place', 'जगह'), village: L('Village', 'गाँव'), stay: L('Homestay', 'होमस्टे'),
             view: L('View', 'देखें'), plan: L('Plan a trip here', 'यहाँ का ट्रिप प्लान करें'), map: L('Map of places', 'जगहों का नक्शा'), filter: L('Filter the map', 'नक्शा फ़िल्टर करें'), tap: L('Tap another pin to see it here.', 'दूसरी जगह देखने के लिए पिन पर टैप करें।'), alsoHere: L('Also here:', 'यहाँ और भी:') }}/>
       </section>) : null),
         sample_plan: (s) => <SamplePlan key={s.id} it={itineraries[0] || null} L={L} pick={pick} lang={lang} eyebrow={sTitle(s)} note={sSub(s)}/>,
@@ -226,6 +269,7 @@ export default async function Home() {
       <Culture tr={tr}/>
       <WhyUs tr={tr}/>
       <Seasons tr={tr}/>
+      <HomeReviews google={settings.google_reviews || {}} reviews={reviews} L={L} lang={lang} pick={pick}/>
       <section className="wrap rf-sec">
         <div className="rf-closing">
           <Photo name="kumaon" lang={lang} alt=""/>
@@ -246,6 +290,10 @@ function Services({ tr }) {
       {item('/plan', 'map', 'green', L('Trip Planner', 'ट्रिप प्लानर'))}
       {item('/homestays', 'house', 'amber', L('Homestays', 'होमस्टे'))}
       {item('/workspaces', 'desk', 'violet', L('Workations', 'वर्केशन'))}
+      {item('/village-tours', 'people', 'green', L('Village tours', 'गाँव की सैर'))}
+      {item('/destinations', 'mountain', 'blue', L('Destinations', 'जगहें'))}
+      {item('/itineraries', 'route', 'amber', L('Itineraries', 'यात्रा प्लान'))}
+      {item('/our-office', 'pin', 'violet', L('Our office', 'हमारा ऑफ़िस'))}
     </nav>);
 }
 function Culture({ tr }) {

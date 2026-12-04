@@ -13,7 +13,7 @@
 .hx-trust-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding-top: 12px; padding-bottom: 12px; }
 @media (min-width: 900px) { .hx-trust-in { grid-template-columns: repeat(4, minmax(0, 1fr)); padding-top: 16px; padding-bottom: 16px; } }
 .hx-tr { display: flex; gap: 10px; align-items: flex-start; min-width: 0; }
-.hx-tr > span:first-child { width: 36px; height: 36px; border-radius: 12px; background: #e7f2ec; color: var(--green); display: flex; align-items: center; justify-content: center; flex: none; }
+.hx-tr > span:first-child { width: 36px; height: 36px; border-radius: 12px; background: #e6f1f8; color: var(--green); display: flex; align-items: center; justify-content: center; flex: none; }
 .hx-tr b { display: block; font-size: .86rem; line-height: 1.25; }
 .hx-tr small { display: block; color: var(--muted); font-size: .76rem; line-height: 1.3; }
 
@@ -34,7 +34,7 @@
 .hx-pl .art.hx-pl-img { height: auto; }
 .hx-pl-b { padding: 9px 11px; display: flex; flex-direction: column; gap: 2px; }
 .hx-pl-b small { color: var(--muted); font-size: .76rem; }
-.hx-why { align-self: flex-start; font-size: .72rem; font-weight: 600; color: var(--green); background: #e7f2ec; border-radius: 999px; padding: 1px 8px; }
+.hx-why { align-self: flex-start; font-size: .72rem; font-weight: 600; color: var(--green); background: #e6f1f8; border-radius: 999px; padding: 1px 8px; }
 
 /* map */
 .hx-mapwrap { display: grid; gap: 14px; }
@@ -70,7 +70,7 @@
 .hx-days small { color: var(--muted); font-size: .8rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* today's rides */
-.hx-rides-band { background: linear-gradient(135deg, #eaf2fa, #e7f2ec); }
+.hx-rides-band { background: linear-gradient(135deg, #eaf2fa, #e6f1f8); }
 .hx-rides { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; scroll-snap-type: x mandatory; }
 .hx-ride { flex: 0 0 250px; scroll-snap-align: start; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: var(--ink); }
 @media (min-width: 900px) { .hx-rides { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; } .hx-ride { flex: none; } }
@@ -80,8 +80,8 @@
 .hx-row { display: flex; justify-content: space-between; gap: 8px; font-size: .8rem; color: var(--muted); align-items: center; }
 .hx-row b { color: var(--ink); }
 .hx-seats { display: flex; gap: 3px; flex-wrap: wrap; }
-.hx-seats i { width: 12px; height: 12px; border-radius: 3px; background: #e7f2ec; border: 1.5px solid var(--green-2); }
-.hx-seats i.b { background: #c9d3cd; border-color: #c9d3cd; }
+.hx-seats i { width: 12px; height: 12px; border-radius: 3px; background: #e6f1f8; border: 1.5px solid var(--green-2); }
+.hx-seats i.b { background: #c5d3dd; border-color: #c5d3dd; }
 
 /* whatsapp */
 .hx-wa { position: fixed; right: 14px; bottom: calc(var(--tabbar) + 14px + env(safe-area-inset-bottom)); z-index: 45; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
@@ -101,3 +101,7 @@
 .hx-trust-head { padding-top: 14px; }
 .hx-trust-head h2 { margin: 0; font-size: 1.2rem; }
 .hx-trust-head p { margin: 2px 0 0; color: var(--muted); font-size: .9rem; }
+
+/* Theme v2: our office pin on the homepage map */
+.hx-pin-office i { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: #0f2a43; border: 3px solid #fff; box-shadow: 0 4px 12px rgba(15,42,67,.45); }
+.hx-map-chips button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); }

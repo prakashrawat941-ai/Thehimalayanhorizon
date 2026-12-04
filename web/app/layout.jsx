@@ -27,7 +27,7 @@ export async function generateMetadata() {
         twitter: { card: 'summary_large_image', images: ['/img/brand/og-image.jpg'] },
     };
 }
-export const viewport = { themeColor: '#1f4d3a', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
+export const viewport = { themeColor: '#075985', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 export default async function RootLayout({ children }) {
     const [tr, session, settings] = await Promise.all([getT(), getSession(), getSettings()]);
     const { t, L, lang } = tr;
@@ -39,7 +39,7 @@ export default async function RootLayout({ children }) {
         <link rel="preconnect" href="https://fonts.googleapis.com"/>
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin=""/>
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Mukta:wght@400;500;600;700&family=Caveat:wght@600&family=Tiro+Devanagari+Hindi&display=swap"/>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=Mukta:wght@400;500;600;700&family=Caveat:wght@600&display=swap"/>
       </head>
       <body>
         <LaunchScreen />
