@@ -3,7 +3,7 @@ import { baseDict, DISTRICT_HI, STATUS_WORDS } from './base';
 import { extraDict } from './extra';
 import { LANG_COOKIE } from './constants';
 export { LANG_COOKIE };
-export const DEFAULT_LANG = 'hi';
+export const DEFAULT_LANG = 'en';
 export const isLang = (v) => v === 'hi' || v === 'en';
 const merged = {
     en: { ...baseDict.en, ...extraDict.en },

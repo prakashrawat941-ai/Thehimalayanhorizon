@@ -23,6 +23,11 @@ Owner's decision after seeing the live theme: the site name and logo are **Ghumo
 - CMS: only the hero row's title, subtitle and image are still read from `home_sections`; other section rows no longer change the homepage order. Removed from the homepage: today's rides, sample plan, season strip, why-us cards, closing CTA (all still exist as components).
 - Market product thumbnails in `public/img/market/` are small crops from the owner's mockup; replace with real product photos when the store opens.
 
+### Follow-up (4 Dec 2026, night)
+- Default language is now **English** (`DEFAULT_LANG = 'en'` in `lib/i18n/core.js`; OG locale `en_IN`). Visitors who chose Hindi keep it via the language cookie.
+- Duplicates removed from the homepage: the services rail, the stays/workation photo pair and the partner banner slide are gone; stories now show places only (Munsiyari, Almora, Jageshwar, Binsar, village life).
+- Reviews section is always shown: Google box (link/rating when an admin fills them) and an honest "No traveller reviews yet" card until approved reviews exist.
+
 ## Theme v2 (Dec 2026), as implemented
 
 Branch `claude/thh-theme-v2`. Approved by the owner on 4 Dec 2026 from the design canvas https://claude.ai/artifact/P1eSmxyB8cQkPhB9u5YWzC ("Homepage v2"). The owner chose to keep the name **The Himalayan Horizon** and to apply the new theme to **every page**. No change to auth, database schema, RLS, roles or booking transactions.
