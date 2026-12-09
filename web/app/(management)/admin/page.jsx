@@ -3,6 +3,7 @@ import { getT } from '@/lib/i18n/server';
 import { requireAdmin, count } from '@/lib/admin';
 import { inr } from '@/lib/format';
 import { Icon } from '@/components/Icon';
+import { AdminWebsiteTools } from '@/components/admin/AdminWebsiteTools';
 
 export default async function AdminOverview() {
   const { db } = await requireAdmin('/admin');
@@ -21,9 +22,10 @@ export default async function AdminOverview() {
   const stat = (href, icon, label, n, urgent) => <Link className={`ds-stat${urgent ? ' urgent' : ''}`} href={href}><span className="ds-stat-l"><Icon name={icon} size={16} />{label}</span><span className="ds-stat-n">{n}</span></Link>;
   return (
     <>
-      <div className="ds-head"><div className="grow"><p className="eyebrow">{L('Admin', 'एडमिन')}</p><h1>{L('Overview', 'ओवरव्यू')}</h1>
+      <div className="ds-head"><div className="grow"><p className="eyebrow">{L('Admin', 'एडमिन')}</p><h1>{L('Admin Control Center', 'एडमिन कंट्रोल सेंटर')}</h1>
         <p className="muted">{L('Real records only. Money figures are booking records — payments happen outside the platform.', 'सिर्फ़ असली रिकॉर्ड। रकम बुकिंग के रिकॉर्ड हैं — भुगतान प्लेटफ़ॉर्म के बाहर होता है।')}</p></div></div>
       {sos ? <Link className="soft-note warn ds-alert" href="/admin/cab?tab=sos"><Icon name="alert" size={18} /> {L(`${sos} SOS incident(s) need attention`, `${sos} SOS घटनाएँ ध्यान माँगती हैं`)}</Link> : null}
+      <AdminWebsiteTools L={L}/>
       <div className="ds-stats">
         {stat('/admin/users', 'people', L('Users', 'यूज़र'), users)}
         {stat('/admin/approvals', 'check', L('Approved partners', 'मंज़ूर पार्टनर'), partners)}

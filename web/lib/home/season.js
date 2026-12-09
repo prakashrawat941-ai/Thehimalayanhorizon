@@ -46,3 +46,16 @@ export function parseBestSeason(text) {
 
 /** True when the destination's best season includes this month. */
 export const goodIn = (text, month) => parseBestSeason(text).has(month);
+
+// Four calendar months starting with the current India-local month, including year rollover.
+export function upcomingMonths(now = Date.now()) {
+  const today = new Date(now + 5.5 * 3600e3);
+  return Array.from({length:4},(_,i)=>{
+    const date = new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth()+i,1));
+    return {month:date.getUTCMonth()+1,year:date.getUTCFullYear(),key:date.toISOString().slice(0,7),current:i===0};
+  });
+}
+export function monthlyRecommendations(locations, now = Date.now(), limit = 12) {
+  const published=locations.filter(l=>l.is_published===true && ['destination','village'].includes(l.kind));
+  return upcomingMonths(now).map(m=>({...m,places:published.filter(l=>goodIn(l.best_season,m.month)).sort((a,b)=>Number(!!b.is_featured)-Number(!!a.is_featured)||(a.position??0)-(b.position??0)||String(a.slug||a.id).localeCompare(String(b.slug||b.id))).slice(0,limit)}));
+}

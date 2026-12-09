@@ -23,11 +23,11 @@ export async function generateMetadata() {
             apple: '/icons/signature-apple-touch-icon.png',
         },
         appleWebApp: { capable: true, title: 'Himalayan Horizon', statusBarStyle: 'default' },
-        openGraph: { type: 'website', siteName: 'The Himalayan Horizon', title: brand, description, images: ['/img/brand/og-image.jpg'], locale: 'hi_IN', alternateLocale: 'en_IN' },
+        openGraph: { type: 'website', siteName: 'The Himalayan Horizon', title: brand, description, images: ['/img/brand/og-image.jpg'], locale: 'en_IN', alternateLocale: 'hi_IN' },
         twitter: { card: 'summary_large_image', images: ['/img/brand/og-image.jpg'] },
     };
 }
-export const viewport = { themeColor: '#1f4d3a', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
+export const viewport = { themeColor: '#075985', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 export default async function RootLayout({ children }) {
     const [{ t, lang }, cookieStore] = await Promise.all([getT(), cookies()]);
     const theme = normalizeTheme(cookieStore.get('thh_theme')?.value);
@@ -36,7 +36,7 @@ export default async function RootLayout({ children }) {
         <link rel="preconnect" href="https://fonts.googleapis.com"/>
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin=""/>
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Mukta:wght@400;500;600;700&family=Caveat:wght@600&family=Tiro+Devanagari+Hindi&display=swap"/>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=Mukta:wght@400;500;600;700&family=Caveat:wght@600&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&display=swap"/>
       </head>
       <body><ThemeProvider initialTheme={theme}>
         {children}

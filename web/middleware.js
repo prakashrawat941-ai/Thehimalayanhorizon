@@ -24,7 +24,7 @@ export async function middleware(request) {
     if (privatePage || path.startsWith('/leadership')) {
         response.headers.set('Cache-Control', 'private, no-store, max-age=0');
     }
-    if (!user && privatePage && !inviteLanding) {
+    if (!user && privatePage && !inviteLanding && path !== '/admin/login' && path !== '/admin/login/') {
         const url = request.nextUrl.clone();
         url.pathname = '/login';
         url.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;

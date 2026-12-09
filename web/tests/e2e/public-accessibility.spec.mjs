@@ -49,3 +49,21 @@ test('public and management layouts own different navigation', async ({ page }) 
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(customerChrome).toHaveCount(3);
 });
+
+test('fresh visitor sees the English homepage, not the error boundary', async ({ page }) => {
+  const response = await page.goto('/', {waitUntil:'domcontentloaded'});
+  expect(response?.status()).toBe(200);
+  await expect(page.locator('html')).toHaveAttribute('lang','en');
+  await expect(page.getByRole('heading',{name:'Ghumo Pahad',exact:true})).toBeVisible();
+  await expect(page.getByText('Something went wrong',{exact:false})).toHaveCount(0);
+});
+
+test('homepage exposes customer reviews and four rolling month groups', async ({page})=>{
+  await page.goto('/',{waitUntil:'domcontentloaded'});
+  await expect(page.getByRole('heading',{name:'Customer Reviews',exact:true})).toBeVisible();
+  await expect(page.locator('#monthly-destinations [data-month]')).toHaveCount(4);
+  await expect(page.locator('#monthly-destinations [data-current=true]')).toHaveCount(1);
+});
+
+
+test('public CMS and all six admin module APIs retain their authorization boundary', async ({request})=>{const response=await request.get('/api/homepage');expect(response.ok()).toBeTruthy();const body=await response.json();expect(Array.isArray(body.rows)).toBeTruthy();expect(body.layoutVersion).toMatch(/^[a-f0-9]{64}$/);for(const kind of ['gallery','banner','story','update','feature','location'])expect((await request.get('/api/admin/content/'+kind)).status()).toBe(401);expect((await request.get('/api/admin/media')).status()).toBe(401);});

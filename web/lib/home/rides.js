@@ -9,10 +9,10 @@ export async function getTodayRides(limit = 8, now = Date.now()) {
   const end = new Date(Math.floor((now + IST) / DAY) * DAY - IST + DAY).toISOString();
   const { data, error } = await publicDb().from('cab_rides')
     .select(`id, departure_at, seats_total, seats_booked, price_per_seat, pickup_point, drop_point, from_geo, to_geo,
-      from_place:places!cab_rides_from_place_id_fkey(name,name_hi),
-      to_place:places!cab_rides_to_place_id_fkey(name,name_hi),
-      from_location:locations!cab_rides_from_location_id_fkey(name,name_hi),
-      to_location:locations!cab_rides_to_location_id_fkey(name,name_hi)`)
+      from_place:places!cab_rides_from_place_id_fkey(name,name_hi,lat,lng),
+      to_place:places!cab_rides_to_place_id_fkey(name,name_hi,lat,lng),
+      from_location:locations!cab_rides_from_location_id_fkey(name,name_hi,lat,lng),
+      to_location:locations!cab_rides_to_location_id_fkey(name,name_hi,lat,lng)`)
     .eq('status', 'open').eq('is_test', false)
     .gt('departure_at', new Date(now).toISOString()).lt('departure_at', end)
     .order('departure_at').limit(limit);

@@ -24,7 +24,7 @@ export function ProfileForm({ profile, email, text }) {
           <input className="input" name="emergency_contact_phone" type="tel" defaultValue={profile.emergency_contact_phone || ''} maxLength={20} pattern="[0-9+\s-]{7,20}" /></label>
       </fieldset>
       <label className="field"><span className="field-label">{text.language}</span>
-        <select className="input" name="lang" defaultValue={profile.lang === 'en' ? 'en' : 'hi'}>
+        <select className="input" name="lang" defaultValue={profile.lang === 'hi' ? 'hi' : 'en'}>
           <option value="hi">हिंदी</option><option value="en">English</option>
         </select></label>
       {state.status === 'ok' ? <p className="form-ok" role="status">{text.saved}</p> : null}

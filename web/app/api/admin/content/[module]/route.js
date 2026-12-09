@@ -1,0 +1,5 @@
+import {cmsAdmin,json,sameOrigin} from '@/lib/cms/server';
+import {isKind,cleanContent} from '@/lib/cms/homepage.mjs';
+export const dynamic='force-dynamic';
+export async function GET(req,{params}){const {module}=await params;const auth=await cmsAdmin();if(auth.status!==200)return json({error:'Admin MFA required.'},auth.status);if(!isKind(module))return json({error:'Unknown module.'},404);const {data,error}=await auth.db.from('homepage_content').select('*').eq('kind',module).order('priority').limit(500);return error?json({error:'Content unavailable.'},500):json({rows:data});}
+export async function POST(req,{params}){if(!sameOrigin(req))return json({error:'Invalid origin.'},403);const auth=await cmsAdmin();if(auth.status!==200)return json({error:'Admin MFA required.'},auth.status);const {module}=await params;if(!isKind(module))return json({error:'Unknown module.'},404);let row;try{row=cleanContent(module,await req.json());}catch(e){return json({error:e.message},400);}const {data,error}=await auth.db.from('homepage_content').insert(row).select('*').single();return error?json({error:'Could not save content.'},400):json({row:data},201);}

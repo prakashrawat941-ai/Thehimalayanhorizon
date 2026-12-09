@@ -5,7 +5,7 @@ on:
   schedule:
     - cron: '30 20 * * *'
   push:
-    branches: [integration/thh-unified-baseline-v1, feature/thg-founder-dashboard, maintenance/thh-v19.0.1-dedup]
+    branches: [integration/thh-unified-baseline-v1, feature/thg-founder-dashboard, maintenance/thh-v19.0.1-dedup, integration/thh-v21-network]
 permissions:
   contents: read
 concurrency:

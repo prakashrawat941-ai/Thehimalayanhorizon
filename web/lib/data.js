@@ -54,3 +54,16 @@ export const getListing = cache(async (kind, id) => {
     return kind === 'homestay' && listing && homestayPublicationIssues(listing).length ? null : listing;
 });
 export const getRooms = cache((homestayId) => rows(publicDb().from('homestay_rooms').select('*').eq('homestay_id', homestayId).eq('is_active', true).order('sort').order('base_price')));
+
+// Public network RPC returns only the approved directory projection; no private table read.
+export const getNetworkDirectory = cache(async () => {
+  const { data, error } = await publicDb().rpc('thh_network_directory');
+  if (error) { console.error('[network directory]', error.message); return { rows: [], error: true }; }
+  return { rows: Array.isArray(data) ? data : [], error: false };
+});
+export const getRecentReviews = cache(async () => {
+  const {data,error} = await publicDb().from('destination_reviews').select('id, rating, body, created_at, locations!inner(slug, name, name_hi)')
+    .eq('status','approved').eq('locations.is_published',true).order('created_at',{ascending:false}).limit(6);
+  if(error){console.error('[home reviews]',error.message);return {rows:[],error:true};}
+  return {rows:data??[],error:false};
+});

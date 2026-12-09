@@ -1,0 +1,7 @@
+'use client';
+import {useState} from 'react';
+export function MediaInventory(){
+ const [data,setData]=useState(null),[busy,setBusy]=useState(false),[msg,setMsg]=useState('');
+ async function load(){setBusy(true);setMsg('');try{const r=await fetch('/api/admin/media',{cache:'no-store'});const j=await r.json();if(!r.ok)throw Error(j.error);setData(j);}catch(e){setMsg(e.message||'Could not load files.');}finally{setBusy(false)}}
+ return <section className="ds-panel stack"><h2>Uploaded media inventory</h2><p>Review known content references before removing media records. Unreferenced files are cleanup candidates only; physical deletion is intentionally blocked because links may be shared outside these records.</p><button className="btn btn-ghost" disabled={busy} onClick={load}>{busy?'Loading…':'Scan media references'}</button><p role="status">{msg}</p>{data?<>{data.partial?<p role="alert">Reference scan incomplete. Do not permanently delete any file.</p>:null}<p>{data.files.length} uploaded files</p>{data.files.map(f=><article key={f.path} className="hc-record"><a href={f.url} target="_blank" rel="noreferrer">{f.path}</a><small>{f.references.length?f.references.map(r=>r.table+': '+r.label).join(' · '):'No known reference in scanned records — review only'}</small><button className="btn btn-ghost btn-sm" onClick={async()=>{try{await navigator.clipboard.writeText(f.url);setMsg('Media URL copied.');}catch{setMsg('Copy the link manually.');}}}>Copy media URL</button></article>)}</>:null}</section>
+}

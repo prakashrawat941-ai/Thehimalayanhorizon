@@ -11,8 +11,7 @@ export function Footer({ tr, signedIn }) {
       <div className="footer-inner">
         <Link className="footer-brand" href="/">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="footer-mark" src="/img/brand/mark.png" alt="" width={48} height={46}/>
-          <span><strong>{L('The Himalayan Horizon', 'द हिमालयन होराइज़न')}</strong><small>{t('tagline')}</small></span>
+          <img className="gp-footer-logo" src="/img/brand/ghumo-pahad.webp" alt="Ghumo Pahad by The Himalayas Group" width={320} height={107}/>
         </Link>
         <div className="footer-cols">
           {col(t('explore'), [['/destinations', t('destinations')], ['/villages', t('villages')], ['/experiences', t('experiences')], ['/itineraries', t('itineraries')]])}
