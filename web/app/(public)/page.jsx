@@ -90,7 +90,7 @@ export default async function Home() {
     const blocks = {
         hero: (s) => (<div key={s.id}>
         <section className="rf-hero">
-          {s.data?.video_url && safeMedia(s.data.video_url) ? <video className="rf-hero-img hc-hero-video" src={s.data.video_url} poster={s.image_url&&safeMedia(s.image_url)?s.image_url:PHOTOS.hero.src} muted loop autoPlay playsInline aria-hidden="true"/> : s.image_url && safeMedia(s.image_url) ? <Cover url={s.image_url} seed="hero" eager className="rf-hero-img"/>
+          {s.data?.video_url && safeMedia(s.data.video_url) ? <>{s.image_url&&safeMedia(s.image_url)?<Cover url={s.image_url} seed="hero" eager className="rf-hero-img hc-hero-poster"/>:<Photo name={notePhoto('hero')} lang={lang} className="rf-hero-img hc-hero-poster"/>}<video className="rf-hero-img hc-hero-video" src={s.data.video_url} poster={s.image_url&&safeMedia(s.image_url)?s.image_url:PHOTOS.hero.src} muted loop autoPlay playsInline aria-hidden="true"/></> : s.image_url && safeMedia(s.image_url) ? <Cover url={s.image_url} seed="hero" eager className="rf-hero-img"/>
                 : <Photo name={notePhoto('hero')} lang={lang} eager className="rf-hero-img"/>}
           <div className="wrap rf-hero-in">
             <p className="rf-brand-kicker">{(lang==='hi'?s.data?.eyebrow_hi:s.data?.eyebrow)||L('HIMALAYAN TRAVEL · UTTARAKHAND','हिमालय की यात्रा · उत्तराखंड')}</p>
@@ -240,7 +240,7 @@ export default async function Home() {
     const contact = settings.contact || {};
     const hasHero = sections.some((s) => s.kind === 'hero');
     ['thali', 'aipan', 'doli', 'bells', 'aipanPlate', 'walk', 'spring', 'summer', 'monsoon', 'autumn', 'winter', 'kumaon'].forEach(notePhoto);
-    return (<HomepageContentProvider initial={homepageContent.rows}><div className="home rf-home gp-home">{!managedLayout?<HomepageStoryBar lang={lang}/>:null}
+    return (<HomepageContentProvider initial={homepageContent.rows} initialLayoutVersion={homepageContent.layoutVersion}><div className="home rf-home gp-home">{!managedLayout?<HomepageStoryBar lang={lang}/>:null}
       <style>{`
         .gp-home .gp-home-byline{margin:0 0 12px;color:#fff;font-weight:650;font-size:clamp(1rem,2.5vw,1.25rem)}
         .gp-home .rf-hero h1{font-size:clamp(2.6rem,10vw,6.2rem)}

@@ -64,3 +64,6 @@ test('homepage exposes customer reviews and four rolling month groups', async ({
   await expect(page.locator('#monthly-destinations [data-month]')).toHaveCount(4);
   await expect(page.locator('#monthly-destinations [data-current=true]')).toHaveCount(1);
 });
+
+
+test('public CMS and all six admin module APIs retain their authorization boundary', async ({request})=>{const response=await request.get('/api/homepage');expect(response.ok()).toBeTruthy();const body=await response.json();expect(Array.isArray(body.rows)).toBeTruthy();expect(body.layoutVersion).toMatch(/^[a-f0-9]{64}$/);for(const kind of ['gallery','banner','story','update','feature','location'])expect((await request.get('/api/admin/content/'+kind)).status()).toBe(401);expect((await request.get('/api/admin/media')).status()).toBe(401);});

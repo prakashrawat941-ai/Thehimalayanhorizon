@@ -16,6 +16,7 @@ export function CrudTable({ lang, table, rows, fields, titleField, subField, def
   const [edit, setEdit] = useState(autoNew && !previewOnly ? {} : null); // row being edited (or {} for new)
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [mediaBusy,setMediaBusy]=useState(false);
   const toForm = (r) => Object.fromEntries(fields.map((f) => [f.name,
     f.type === 'list' ? (r[f.name] || []).join(', ') : f.type === 'sectionData' ? (r[f.name]||{}) : f.type === 'json' ? JSON.stringify(r[f.name] ?? (f.empty ?? null), null, 2) : r[f.name] ?? (f.type === 'bool' ? false : '')]));
   const [v, setV] = useState(()=>autoNew && !previewOnly ? toForm(defaults) : {});
@@ -37,7 +38,7 @@ export function CrudTable({ lang, table, rows, fields, titleField, subField, def
     setV((c) => ({ ...c, [name]: db.storage.from('media').getPublicUrl(path).data.publicUrl }));
   }
   async function save() {
-    if(previewOnly || busy)return;
+    if(previewOnly || busy||mediaBusy)return;
     setErr('');setMessage('');
     const row = {};
     for (const f of fields) {
@@ -70,7 +71,7 @@ export function CrudTable({ lang, table, rows, fields, titleField, subField, def
     setEdit(null); router.refresh();
   }
   const input = (f) => {
-    if(f.type==='sectionData')return <SectionDesignFields kind={v.kind} value={v[f.name]||{}} onChange={data=>setV(old=>({...old,[f.name]:data}))} disabled={previewOnly||busy}/>;
+    if(f.type==='sectionData')return <SectionDesignFields kind={v.kind} value={v[f.name]||{}} onChange={data=>setV(old=>({...old,[f.name]:data}))} disabled={previewOnly||busy} busy={mediaBusy} setBusy={setMediaBusy}/>;
     const val = v[f.name] ?? '';
     const on = (e) => setV({ ...v, [f.name]: f.type === 'bool' ? e.target.checked : e.target.value });
     if (f.type === 'bool') return <label className="check"><input type="checkbox" checked={!!val} onChange={on} /> {f.label}</label>;
@@ -94,16 +95,16 @@ export function CrudTable({ lang, table, rows, fields, titleField, subField, def
           <fieldset disabled={previewOnly||busy} style={{border:0,padding:0,minWidth:0}}><div className="form-grid">{fields.map((f) => <div key={f.name} className={f.wide || f.type === 'textarea' || f.type === 'json' ? 'span-2' : ''}>{input(f)}</div>)}</div></fieldset>
           {err ? <p className="form-err" role="alert">{err}</p> : null}
           <div className="row-actions">
-            <button type="button" className="btn" disabled={busy||previewOnly} onClick={save}>{L('Save', 'सेव करें')}</button>
-            <button type="button" className="btn btn-ghost" onClick={() => setEdit(null)}>{L('Cancel', 'रद्द')}</button>
-            {edit[idField] && !previewOnly && !['locations','themes','itineraries'].includes(table) ? <button type="button" className="btn btn-ghost" disabled={busy} onClick={remove}>{L('Delete', 'हटाएँ')}</button> : null}
+            <button type="button" className="btn" disabled={busy||previewOnly||mediaBusy} onClick={save}>{L('Save', 'सेव करें')}</button>
+            <button type="button" className="btn btn-ghost" disabled={busy||mediaBusy} onClick={() => setEdit(null)}>{L('Cancel', 'रद्द')}</button>
+            {edit[idField] && !previewOnly && !['locations','themes','itineraries'].includes(table) && (table!=='home_sections'||edit.kind==='text') ? <button type="button" className="btn btn-ghost" disabled={busy} onClick={remove}>{L('Delete', 'हटाएँ')}</button> : null}
           </div>
         </section>
       ) : !previewOnly ? <button type="button" className="btn" onClick={() => open({})}>+ {L('Add new', 'नया जोड़ें')}</button> : null}
       <section className="ds-panel">
         <div className="form-grid"><label className="field">{L('Search records','रिकॉर्ड खोजें')}<input className="input" value={query} onChange={e=>setQuery(e.target.value)}/></label>{['locations','themes','itineraries'].includes(table)?<label className="field">{L('Publication status','प्रकाशन स्थिति')}<select className="input" value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="all">All</option><option value="published">Published</option><option value="draft">Draft / hidden</option></select></label>:null}</div>
         <div className="ds-rows">{visibleRows.map((r) => (
-          <button key={r[idField]} type="button" className="ds-row row-btn" onClick={() => open(r)}>
+          <button key={r[idField]} type="button" className="ds-row row-btn" disabled={busy||mediaBusy} onClick={() => open(r)}>
             <span className="grow"><strong>{r[titleField] || '—'}</strong><span>{subField ? subField.map((k) => r[k]).filter((x) => x != null && x !== '').join(' · ') : ''}</span></span>
             {'is_published' in r ? <span className={`badge badge-${r.is_published ? 'approved' : 'draft'}`}>{r.is_published ? L('Published', 'प्रकाशित') : L('Hidden', 'छिपा')}</span> : null}
             {'enabled' in r ? <span className={`badge badge-${r.enabled ? 'approved' : 'draft'}`}>{r.enabled ? L('On', 'चालू') : L('Off', 'बंद')}</span> : null}
