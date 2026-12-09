@@ -8,8 +8,8 @@ export function buildNetworkPoints({locations=[],stays=[],workspaces=[],tours=[]
   const byId = new Map(publicPlaces.map(l => [l.id,l]));
   const result = publicPlaces.filter(l => l.kind !== 'transport_hub').map(l => ({
     id:'plan:'+l.id, kind:'service', service:'planner', name:pick(l,'name'),
-    sub:L('Published destination • trip planning','प्रकाशित गंतव्य • यात्रा योजना'),
-    lat:l.lat,lng:l.lng,href:'/destinations/'+encodeURIComponent(l.slug),plan:'/plan?place='+encodeURIComponent(l.slug)
+    sub:L('Destination area • trip planning','गंतव्य क्षेत्र • यात्रा योजना'),
+    lat:l.lat,lng:l.lng,href:'/destinations/'+encodeURIComponent(l.slug),plan:'/plan?place='+encodeURIComponent(l.slug),approximate:true
   }));
   const listingKinds=[['homestay',stays,'name','/homestays/',L('Homestay','होमस्टे')],['workspace',workspaces,'name','/workspaces/',L('Workation','वर्केशन')],['village_tour',tours,'title','/village-tours/',L('Village tour','गाँव की सैर')]];
   for(const [service,rows,key,route,label] of listingKinds) for(const r of rows) {

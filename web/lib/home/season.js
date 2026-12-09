@@ -55,7 +55,7 @@ export function upcomingMonths(now = Date.now()) {
     return {month:date.getUTCMonth()+1,year:date.getUTCFullYear(),key:date.toISOString().slice(0,7),current:i===0};
   });
 }
-export function monthlyRecommendations(locations, now = Date.now(), limit = 5) {
+export function monthlyRecommendations(locations, now = Date.now(), limit = 12) {
   const published=locations.filter(l=>l.is_published===true && ['destination','village'].includes(l.kind));
-  return upcomingMonths(now).map(m=>({...m,places:published.filter(l=>goodIn(l.best_season,m.month)).sort((a,b)=>Number(!!b.is_featured)-Number(!!a.is_featured)||(a.position??0)-(b.position??0)).slice(0,limit)}));
+  return upcomingMonths(now).map(m=>({...m,places:published.filter(l=>goodIn(l.best_season,m.month)).sort((a,b)=>Number(!!b.is_featured)-Number(!!a.is_featured)||(a.position??0)-(b.position??0)||String(a.slug||a.id).localeCompare(String(b.slug||b.id))).slice(0,limit)}));
 }

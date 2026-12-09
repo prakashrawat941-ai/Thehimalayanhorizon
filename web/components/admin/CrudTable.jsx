@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { catalogueMatches,catalogueFields } from '@/lib/cms/location-match.mjs';
 import { SectionDesignFields } from './SectionDesignFields';
 import { sectionDataIssue } from '@/lib/cms/sections.mjs';
 import { validateCmsRow, matchingLocations } from '@/lib/admin-cms.mjs';
@@ -26,8 +27,32 @@ export function CrudTable({ lang, table, rows, fields, titleField, subField, def
   const [message,setMessage]=useState('');
   const open = (r) => { setErr(''); setMessage(''); setMatches([]); setEdit(r); setV(toForm(r?.[idField] ? r : defaults)); };
   const visibleRows=rows.filter(r=>(statusFilter==='all'||(statusFilter==='published'?r.is_published===true:r.is_published===false))&&[r[titleField],r.slug,r.district].some(x=>String(x??'').toLowerCase().includes(query.toLowerCase())));
-  async function findPlaces(){if(table!=='locations'||previewOnly)return;const name=String(v.name||'').trim();if(name.length<2)return setErr('Enter at least two letters in the location name.');setBusy(true);setErr('');try{const {data,error}=await browserDb().from('places').select('name,name_hi,district,region,kind,lat,lng,location_id').ilike('name','%'+name.replace(/[%_]/g,'')+'%').limit(20);if(error)throw error;setMatches(data||[]);setMessage(data?.length?'Review matching catalogue places before saving.':'No catalogue matches. Enter verified details manually.');}catch(e){setErr(e.message||'Could not search places.');}finally{setBusy(false);}}
-  function useMatch(m){setV(prev=>({...prev,...Object.fromEntries(['name','name_hi','district','region','kind','lat','lng'].filter(k=>m[k]!=null).map(k=>[k,m[k]])),slug:String(m.name||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),is_published:false}));setMatches([]);}
+  async function findPlaces(){
+    if(table!=='locations'||previewOnly||busy)return;
+    const name=String(v.name||'').trim();
+    if(name.length<2||name.length>120)return setErr('Enter a location name of 2–120 characters.');
+    setBusy(true);setErr('');setMatches([]);
+    try{
+      const db=browserDb(),catalogue=[];
+      for(let offset=0;offset<10000;offset+=200){
+        const {data,error}=await db.from('places').select('id,name,name_hi,district,region,kind,lat,lng,aliases,location_id,is_active').eq('is_active',true).order('id').range(offset,offset+199);
+        if(error)throw error;catalogue.push(...(data||[]));if(!data||data.length<200)break;
+      }
+      const found=catalogueMatches(catalogue,name,v.district);
+      setMatches(found);setMessage(found.length?'Catalogue matches found. Review approximate coordinates and details before saving.':'No catalogue match. Enter verified details manually.');
+    }catch(e){setErr(e.message||'Could not search places.');}finally{setBusy(false);}
+  }
+  function useMatch(m){
+    if(m.location_id){
+      const existing=rows.find(r=>r.id===m.location_id);
+      if(!existing){setErr('This place is already linked to an existing location. Reload the catalogue before editing.');return;}
+      open(existing);
+      if(existing.lat==null&&existing.lng==null){const next=catalogueFields(m);setV(old=>({...old,lat:next.lat??'',lng:next.lng??''}));}
+      setMessage('Opened the existing location. Review its details and save to update it.');return;
+    }
+    if(edit?.[idField]){setErr('Use catalogue autofill for a new draft, or edit this existing record manually.');return;}
+    setV(prev=>({...prev,...catalogueFields(m)}));setMatches([]);setMessage('Catalogue details filled. Review and complete the draft before publishing.');
+  }
   async function upload(name, file) {
     if (!file || previewOnly) return;
     if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024) return setErr(L('JPG, PNG or WebP under 5 MB.', 'JPG, PNG या WebP, 5 MB से कम।'));
@@ -91,7 +116,7 @@ export function CrudTable({ lang, table, rows, fields, titleField, subField, def
       {edit ? (
         <section className="ds-panel stack">
           <h2>{edit[idField] ? L('Edit', 'बदलें') : L('Add new', 'नया जोड़ें')}</h2>
-          {table==='locations'&&!previewOnly?<div className="stack"><div className="row-actions"><button type="button" className="btn btn-ghost" disabled={busy} onClick={findPlaces}>{L('Find matching places','मिलती जगह खोजें')}</button></div>{matchingLocations(rows,v,edit?.[idField]).map(r=><p key={r.id} className="soft-note warn">{L('Existing location: ','मौजूदा जगह: ')}{r.name} · {r.district}</p>)}{matches.map((m,i)=><button type="button" className="btn btn-ghost" key={i} disabled={!!m.location_id} onClick={()=>useMatch(m)}>{m.name} · {m.district}{m.location_id?' (already linked)':' — use details'}</button>)}</div>:null}
+          {table==='locations'&&!previewOnly?<div className="stack"><div className="row-actions"><button type="button" className="btn btn-ghost" disabled={busy} onClick={findPlaces}>{L('Find matching places','मिलती जगह खोजें')}</button></div>{matchingLocations(rows,v,edit?.[idField]).map(r=><p key={r.id} className="soft-note warn">{L('Existing location: ','मौजूदा जगह: ')}{r.name} · {r.district}</p>)}{matches.map((m,i)=><button type="button" className="btn btn-ghost" key={i} disabled={busy||mediaBusy} onClick={()=>useMatch(m)}>{m.name} · {m.district}{m.location_id?' — edit existing location':' — use details'}</button>)}</div>:null}
           <fieldset disabled={previewOnly||busy} style={{border:0,padding:0,minWidth:0}}><div className="form-grid">{fields.map((f) => <div key={f.name} className={f.wide || f.type === 'textarea' || f.type === 'json' ? 'span-2' : ''}>{input(f)}</div>)}</div></fieldset>
           {err ? <p className="form-err" role="alert">{err}</p> : null}
           <div className="row-actions">
