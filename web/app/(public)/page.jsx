@@ -3,14 +3,15 @@ import { getT } from '@/lib/i18n/server';
 import { getSession } from '@/lib/auth';
 import { getHomeSections, getItineraries, getListings, getLocations, getSettings, getThemes, getNetworkDirectory, getRecentReviews } from '@/lib/data';
 import { inr, listingSlug } from '@/lib/format';
-import { TrustStrip, SeasonNow, SamplePlan, TodayRides } from '@/components/home/Extras';
+import { TrustStrip, SamplePlan, TodayRides } from '@/components/home/Extras';
+import { MonthlyDestinations } from '@/components/home/MonthlyDestinations';
 import { ExploreMap } from '@/components/home/ExploreMap';
 import { buildNetworkPoints, publishedPlaceHref } from '@/lib/home/network.mjs';
 import { HomeReviews } from '@/components/home/Reviews';
 import { Stories } from '@/components/home/Stories';
 import { PromoBanner } from '@/components/home/PromoBanner';
 import { WhatsAppButton } from '@/components/home/WhatsAppButton';
-import { istMonth, seasonOf, goodIn } from '@/lib/home/season';
+import { monthlyRecommendations } from '@/lib/home/season';
 import { getTodayRides } from '@/lib/home/rides';
 import { Icon } from '@/components/Icon';
 import { Cover } from '@/components/Cover';
@@ -60,9 +61,7 @@ export default async function Home() {
     const hiddenHome = sections.find((s) => s.kind === 'destinations')?.data?.hidden_location_ids || [];
     // Homepage extras: live, real data only; each block shows a clear empty state.
     const [locations, stays, itineraries, rides, settings, workspaces, tours, directory, reviews] = await Promise.all([getLocations(), getListings('homestay'), getItineraries(), getTodayRides(), getSettings(), getListings('workspace'), getListings('village_tour'), getNetworkDirectory(), getRecentReviews()]);
-    const month = istMonth();
-    const season = seasonOf(month);
-    const seasonPlaces = locations.filter((l) => l.kind !== 'transport_hub' && goodIn(l.best_season, month)).slice(0, 6);
+    const monthlyPlaces = monthlyRecommendations(locations.filter(l=>!hiddenHome.includes(l.id)));
     const mapPoints = buildNetworkPoints({locations, stays, workspaces, tours, rides: rides.rows, directory: directory.rows, pick, L, listingSlug});
     // Once the home_extras migration has run, the five extras are home_sections rows that the
     // Co-founder/Admin can show, hide, reorder and retitle. Before that they keep fixed places.
@@ -240,7 +239,7 @@ export default async function Home() {
     // Homepage extras as blocks (CMS mode) — titles and subtitles come from the section row when set.
     const extraBlocks = {
         trust: (s) => <TrustStrip key={s.id} L={L} title={sTitle(s)} note={sSub(s)}/>,
-        season: (s) => <SeasonNow key={s.id} season={season} places={seasonPlaces} L={L} lang={lang} pick={pick} title={sTitle(s)} note={sSub(s)}/>,
+        season: (s) => <MonthlyDestinations key={s.id} months={monthlyPlaces} L={L} lang={lang} pick={pick}/>,
         map: (s) => (<section className="wrap rf-sec gp-network" key={s.id} id="our-network">
         <Head eyebrow={L('Our network', 'हमारा नेटवर्क')} title={L('Explore our network on the map', 'नक्शे पर हमारा नेटवर्क देखें')} note={L('Published travel services, approved offices and verified partner areas. Select a pin for details.', 'प्रकाशित यात्रा सेवाएँ, स्वीकृत कार्यालय और सत्यापित पार्टनर क्षेत्र। जानकारी के लिए पिन चुनें।')}/>
         <ExploreMap points={mapPoints} directoryError={directory.error} lang={lang}/>
@@ -267,6 +266,7 @@ export default async function Home() {
       `}</style>
       {!hasHero ? blocks.hero({ id: 'fallback-hero', title: '', title_hi: '' }) : null}
       {rendered}
+      {cmsExtras && !sections.some(s=>s.kind==='season') ? extraBlocks.season({id:'required-monthly',kind:'season'}) : null}
       {!cmsExtras ? ['season', 'map', 'sample_plan', 'today_rides'].map((k) => extraBlocks[k]({ id: `fixed-${k}`, kind: k })) : null}
       <div className="wrap"><InstallTravelApp lang={lang}/></div>
       <Culture tr={tr}/>
@@ -279,7 +279,7 @@ export default async function Home() {
           <Link className="btn btn-lg btn-light" href={signedIn ? '/plan' : '/login?next=/plan'}>{t('plan_your_trip')}<Icon name="arrow" size={16}/></Link>
         </div>
       </section>
-      <HomeReviews google={settings.google_reviews || {}} reviews={reviews} L={L} lang={lang} pick={pick}/>
+      <HomeReviews google={settings.google_reviews || {}} reviews={reviews.rows} unavailable={reviews.error} L={L} lang={lang} pick={pick}/>
       <PhotoCredits names={[...used]} L={L}/>
       <WhatsAppButton number={contact.whatsapp} labels={{ button: 'WhatsApp', title: L('Chat with us', 'हमसे बात करें'), sub: L('Opens WhatsApp with a message ready.', 'WhatsApp में तैयार मैसेज के साथ खुलेगा।') }}
         messages={[L('Hi! I want to plan a trip.', 'नमस्ते! मुझे ट्रिप प्लान करनी है।'), L('Hi! I want to book a homestay.', 'नमस्ते! मुझे होमस्टे बुक करना है।'), L('Hi! I need help with a cab booking.', 'नमस्ते! कैब बुकिंग में मदद चाहिए।'), L('Hi! I want to list my homestay.', 'नमस्ते! मुझे अपना होमस्टे लिस्ट करना है।')]}/>

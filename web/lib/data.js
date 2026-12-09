@@ -61,5 +61,9 @@ export const getNetworkDirectory = cache(async () => {
   if (error) { console.error('[network directory]', error.message); return { rows: [], error: true }; }
   return { rows: Array.isArray(data) ? data : [], error: false };
 });
-export const getRecentReviews = cache(() => rows(publicDb().from('destination_reviews').select('id, rating, body, created_at, locations(slug, name, name_hi)')
-  .eq('status', 'approved').neq('body', '').order('created_at', { ascending: false }).limit(6)));
+export const getRecentReviews = cache(async () => {
+  const {data,error} = await publicDb().from('destination_reviews').select('id, rating, body, created_at, locations!inner(slug, name, name_hi)')
+    .eq('status','approved').eq('locations.is_published',true).order('created_at',{ascending:false}).limit(6);
+  if(error){console.error('[home reviews]',error.message);return {rows:[],error:true};}
+  return {rows:data??[],error:false};
+});

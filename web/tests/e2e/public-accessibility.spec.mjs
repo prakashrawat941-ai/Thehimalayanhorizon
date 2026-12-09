@@ -57,3 +57,10 @@ test('fresh visitor sees the English homepage, not the error boundary', async ({
   await expect(page.getByRole('heading',{name:'Ghumo Pahad',exact:true})).toBeVisible();
   await expect(page.getByText('Something went wrong',{exact:false})).toHaveCount(0);
 });
+
+test('homepage exposes customer reviews and four rolling month groups', async ({page})=>{
+  await page.goto('/',{waitUntil:'domcontentloaded'});
+  await expect(page.getByRole('heading',{name:'Customer Reviews',exact:true})).toBeVisible();
+  await expect(page.locator('#monthly-destinations [data-month]')).toHaveCount(4);
+  await expect(page.locator('#monthly-destinations [data-current=true]')).toHaveCount(1);
+});
