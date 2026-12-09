@@ -28,3 +28,9 @@ export function buildNetworkPoints({locations=[],stays=[],workspaces=[],tours=[]
   }
   return [...new Map(result.map(p=>[p.id,p])).values()];
 }
+
+// Story links must remain usable even when the staging catalogue is empty.
+export function publishedPlaceHref(locations, slug) {
+  return locations.some(l => l.is_published === true && l.slug === slug)
+    ? '/destinations/' + encodeURIComponent(slug) : '/destinations';
+}

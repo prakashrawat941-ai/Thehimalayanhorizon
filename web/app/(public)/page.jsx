@@ -5,7 +5,7 @@ import { getHomeSections, getItineraries, getListings, getLocations, getSettings
 import { inr, listingSlug } from '@/lib/format';
 import { TrustStrip, SeasonNow, SamplePlan, TodayRides } from '@/components/home/Extras';
 import { ExploreMap } from '@/components/home/ExploreMap';
-import { buildNetworkPoints } from '@/lib/home/network.mjs';
+import { buildNetworkPoints, publishedPlaceHref } from '@/lib/home/network.mjs';
 import { HomeReviews } from '@/components/home/Reviews';
 import { Stories } from '@/components/home/Stories';
 import { PromoBanner } from '@/components/home/PromoBanner';
@@ -81,6 +81,7 @@ export default async function Home() {
         go_stays: L('Search stays', 'होमस्टे खोजें'), go_cab: L('Find rides', 'राइड खोजें'), go_plan: L('Plan my trip', 'मेरा ट्रिप प्लान करें'),
         err_route: L('Choose where you start and where you are going.', 'कहाँ से और कहाँ तक, दोनों चुनें।'),
     };
+    const placeHref = (slug) => publishedPlaceHref(locations, slug);
     const storyItems = [
         { id: 'munsiyari', photo: 'munsiyari', label: 'Munsiyari', tag: L('Destination', 'जगह'), title: L('Wake up to Panchachuli.', 'पंचाचूली के सामने सुबह।'),
             text: L('Snow peaks, village trails and homestays at the edge of Kumaon.', 'बर्फ़ीली चोटियाँ, गाँव की पगडंडियाँ और कुमाऊँ के छोर पर होमस्टे।'), cta: L('Explore Munsiyari', 'मुनस्यारी देखें'), href: placeHref('munsiyari') },
