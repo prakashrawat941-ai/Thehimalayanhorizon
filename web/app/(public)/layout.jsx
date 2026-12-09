@@ -1,5 +1,6 @@
 import '../launch.css';
 import '../public-refresh.css';
+import '../network-v21.css';
 import LaunchScreen from '@/components/LaunchScreen';
 import { Header, TabBar } from '@/components/Header';
 import { Footer } from '@/components/Footer';
@@ -7,7 +8,7 @@ import { getT } from '@/lib/i18n/server';
 import { getSession } from '@/lib/auth';
 import { getSettings } from '@/lib/data';
 
-export const viewport = {themeColor:'#165cc7',width:'device-width',initialScale:1,viewportFit:'cover'};
+export const viewport = {themeColor:'#075985',width:'device-width',initialScale:1,viewportFit:'cover'};
 
 export default async function PublicLayout({ children }) {
   const [tr, session, settings] = await Promise.all([getT(), getSession(), getSettings()]);

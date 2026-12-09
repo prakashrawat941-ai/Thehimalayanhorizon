@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
 // Version shown in the footer: package version + short commit (Netlify sets COMMIT_REF).
-const commit = (process.env.COMMIT_REF || '').slice(0, 7);
+const commit = (process.env.VERCEL_GIT_COMMIT_SHA || process.env.COMMIT_REF || '').slice(0, 7);
 // Every hosted preview must stay on staging, including future branches.
 const stagingPreview = process.env.VERCEL_ENV === 'preview'
   || ['deploy-preview', 'branch-deploy'].includes(process.env.CONTEXT);
@@ -21,7 +21,7 @@ const nextConfig = {
   images: { unoptimized: true },
   eslint: { ignoreDuringBuilds: true },
   env: {
-    NEXT_PUBLIC_APP_VERSION: pkg.version.split('.')[0] + (commit ? `·${commit}` : ''),
+    NEXT_PUBLIC_APP_VERSION: pkg.version + (commit ? `·${commit}` : ''),
   },
   async headers() {
     return [

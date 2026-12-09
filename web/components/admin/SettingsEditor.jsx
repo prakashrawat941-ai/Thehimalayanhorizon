@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { browserDb } from '@/lib/supabase/client';
+import { NetworkOfficeSettings } from './NetworkOfficeSettings';
 
 const PAGES = [['our-story', 'Our Story'], ['about', 'About Us'], ['our-office', 'Our Office'], ['privacy', 'Privacy'], ['terms', 'Terms']];
 
@@ -53,6 +54,8 @@ export function SettingsEditor({ lang, settings }) {
     <div className="ds-body">
       <Group lang={lang} k="contact" title={L('Contact details', 'संपर्क जानकारी')} initial={settings.contact}
         fields={[['phone', L('Phone', 'फ़ोन'), 'tel'], ['whatsapp', 'WhatsApp', 'tel', L('With country code, e.g. 91XXXXXXXXXX', 'देश कोड के साथ, जैसे 91XXXXXXXXXX')], ['email', L('Email', 'ईमेल'), 'email'], ['address', L('Address', 'पता')], ['lat', L('Office latitude', 'कार्यालय अक्षांश'), 'number'], ['lng', L('Office longitude', 'कार्यालय देशांतर'), 'number']]} />
+      <NetworkOfficeSettings lang={lang} initial={settings.network_office_locations}/>
+      <Group lang={lang} k="google_reviews" title={L('Google reviews','Google रिव्यू')} initial={settings.google_reviews} fields={[[ 'url','Google reviews URL','url'],['write_url','Write review URL','url'],['rating','Google rating','number'],['count','Google review count','number']]}/>
       <Group lang={lang} k="social" title={L('Social links', 'सोशल लिंक')} initial={settings.social}
         fields={[['instagram', 'Instagram (https://…)', 'url'], ['facebook', 'Facebook (https://…)', 'url'], ['youtube', 'YouTube (https://…)', 'url'], ['x', 'X / Twitter (https://…)', 'url']]} />
       <Group lang={lang} k="cab_rules" title={L('Instant Cab rules', 'इंस्टेंट कैब नियम')} initial={settings.cab_rules}
