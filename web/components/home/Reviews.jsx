@@ -19,7 +19,7 @@ function Stars({ value, size = 18 }) {
   );
 }
 
-export function HomeReviews({ google = {}, reviews = [], unavailable = false, L, lang, pick }) {
+export function HomeReviews({ google = {}, reviews = [], unavailable = false, L, lang, pick,title,note }) {
   const rating = Number(google.rating);
   const count = Number(google.count);
   const hasGoogle = !!(google.url || google.write_url || (rating > 0 && count > 0));
@@ -29,7 +29,7 @@ export function HomeReviews({ google = {}, reviews = [], unavailable = false, L,
     <section className="wrap rf-sec rv2" id="customer-reviews" aria-labelledby="customer-reviews-title">
       <div className="rf-head"><div>
         <p className="eyebrow">{L('Traveller reviews', 'यात्रियों की राय')}</p>
-        <h2 id="customer-reviews-title">{L('Customer Reviews', 'ग्राहक रिव्यू')}</h2><p className="muted">{L('Real feedback from travellers, published after moderation.', 'यात्रियों की वास्तविक राय, जाँच के बाद प्रकाशित।')}</p>
+        <h2 id="customer-reviews-title">{title||L('Customer Reviews', 'ग्राहक रिव्यू')}</h2><p className="muted">{note||L('Real feedback from travellers, published after moderation.', 'यात्रियों की वास्तविक राय, जाँच के बाद प्रकाशित।')}</p>
       </div></div>
       <div className="rv2-grid">
         {hasGoogle ? (

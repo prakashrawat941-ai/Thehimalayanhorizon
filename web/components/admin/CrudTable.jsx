@@ -1,5 +1,7 @@
 'use client';
 import { useState } from 'react';
+import { SectionDesignFields } from './SectionDesignFields';
+import { sectionDataIssue } from '@/lib/cms/sections.mjs';
 import { validateCmsRow, matchingLocations } from '@/lib/admin-cms.mjs';
 import { useRouter } from 'next/navigation';
 import { browserDb } from '@/lib/supabase/client';
@@ -15,7 +17,7 @@ export function CrudTable({ lang, table, rows, fields, titleField, subField, def
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const toForm = (r) => Object.fromEntries(fields.map((f) => [f.name,
-    f.type === 'list' ? (r[f.name] || []).join(', ') : f.type === 'json' ? JSON.stringify(r[f.name] ?? (f.empty ?? null), null, 2) : r[f.name] ?? (f.type === 'bool' ? false : '')]));
+    f.type === 'list' ? (r[f.name] || []).join(', ') : f.type === 'sectionData' ? (r[f.name]||{}) : f.type === 'json' ? JSON.stringify(r[f.name] ?? (f.empty ?? null), null, 2) : r[f.name] ?? (f.type === 'bool' ? false : '')]));
   const [v, setV] = useState(()=>autoNew && !previewOnly ? toForm(defaults) : {});
   const [query,setQuery]=useState('');
   const [statusFilter,setStatusFilter]=useState('all');
@@ -51,6 +53,7 @@ export function CrudTable({ lang, table, rows, fields, titleField, subField, def
       if(f.type==='number'&&val!==null&&!Number.isFinite(val))return setErr(f.label+': invalid number');
       row[f.name] = val;
     }
+    if(table==='home_sections'){if(row.kind!=='text'&&rows.some(r=>r.kind===row.kind&&r.id!==edit?.id))return setErr('This section already exists. Edit its existing record.');const issue=sectionDataIssue(row.kind,row.data);if(issue)return setErr(issue);}
     const issue=validateCmsRow(table,row,edit,rows,idField);if(issue)return setErr(issue);
     if(row.is_published===true && edit?.is_published!==true && !window.confirm(L('Publish this item to the public website?','इस आइटम को सार्वजनिक करें?')))return;
     setBusy(true);
@@ -58,7 +61,7 @@ export function CrudTable({ lang, table, rows, fields, titleField, subField, def
   }
   async function remove() {
     if(previewOnly||busy)return;
-    if(table==='locations'||table==='themes'||table==='itineraries')return setErr('Unpublish this item instead of deleting linked records.');
+    if(table==='locations'||table==='themes'||table==='itineraries'||(table==='home_sections'&&edit.kind!=='text'))return setErr('Unpublish this item instead of deleting linked records.');
     if (!window.confirm(L('Delete this item? This cannot be undone.', 'यह आइटम हटाएँ? यह वापस नहीं होगा।'))) return;
     setBusy(true);
     const { error } = await browserDb().from(table).delete().eq(idField, edit[idField]).select(idField).single();
@@ -67,6 +70,7 @@ export function CrudTable({ lang, table, rows, fields, titleField, subField, def
     setEdit(null); router.refresh();
   }
   const input = (f) => {
+    if(f.type==='sectionData')return <SectionDesignFields kind={v.kind} value={v[f.name]||{}} onChange={data=>setV(old=>({...old,[f.name]:data}))} disabled={previewOnly||busy}/>;
     const val = v[f.name] ?? '';
     const on = (e) => setV({ ...v, [f.name]: f.type === 'bool' ? e.target.checked : e.target.value });
     if (f.type === 'bool') return <label className="check"><input type="checkbox" checked={!!val} onChange={on} /> {f.label}</label>;
