@@ -38,7 +38,7 @@ export function Stories({ items, labels, lang }) {
 
   // Auto-advance and keyboard while the viewer is open.
   useEffect(() => {
-    if (open < 0) return undefined;
+    if (open < 0 || open >= items.length) return undefined;
     const onKey = (e) => {
       if (e.key === 'Escape') setOpen(-1);
       else if (e.key === 'ArrowRight') go(open + 1);

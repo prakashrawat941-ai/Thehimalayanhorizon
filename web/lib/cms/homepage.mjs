@@ -25,5 +25,5 @@ export function cleanContent(kind,input){
  return out;
 }
 export function visibleContent(rows,now=Date.now()){
- return rows.filter(r=>isKind(r.kind)&&r.active&&(!r.starts_at||Date.parse(r.starts_at)<=now)&&(!r.ends_at||Date.parse(r.ends_at)>now)&&(!(r.kind==='story'&&r.expire_24h)||Math.max(Date.parse(r.published_at||0),r.starts_at?Date.parse(r.starts_at):0)+86400000>now)).sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)||a.priority-b.priority||String(a.id).localeCompare(String(b.id)));
+ return rows.filter(r=>isKind(r.kind)&&r.active&&(!r.starts_at||Date.parse(r.starts_at)<=now)&&(!r.ends_at||Date.parse(r.ends_at)>now)&&(!(r.kind==='story'&&r.expire_24h)||Math.max((r.published_at?Date.parse(r.published_at):0),r.starts_at?Date.parse(r.starts_at):0)+86400000>now)).sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)||a.priority-b.priority||String(a.id).localeCompare(String(b.id)));
 }
