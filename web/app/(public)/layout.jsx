@@ -7,6 +7,7 @@ import { Footer } from '@/components/Footer';
 import { getT } from '@/lib/i18n/server';
 import { getSession } from '@/lib/auth';
 import { getSettings } from '@/lib/data';
+import { normalizeSitePreset } from '@/lib/admin-cms.mjs';
 
 export const viewport = {themeColor:'#075985',width:'device-width',initialScale:1,viewportFit:'cover'};
 
@@ -15,7 +16,7 @@ export default async function PublicLayout({ children }) {
   const { t, L, lang } = tr;
   const brand = settings.brand || {};
   const labels = Object.fromEntries(['home', 'nav_cab', 'nav_planner', 'nav_villages', 'search', 'admin', 'partner', 'account', 'signin', 'plan_your_trip', 'villages', 'plan', 'cabs', 'notifications'].map(key => [key, t(key)]));
-  return <div className="thh-public">
+  return <div className="thh-public" data-site-preset={normalizeSitePreset(settings.public_appearance?.preset)}>
     <LaunchScreen />
     <a className="skip" href="#main">{t('skip')}</a>
     <Header lang={lang} labels={labels} roles={session.roles}
