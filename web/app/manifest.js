@@ -10,7 +10,7 @@ export default function manifest() {
         orientation: 'portrait',
         background_color: '#ffffff',
         theme_color: '#165cc7',
-        lang: 'hi',
+        lang: 'en',
         categories: ['travel', 'lifestyle'],
         icons: [
             { src: '/icons/signature-icon-192.png', sizes: '192x192', type: 'image/png' },

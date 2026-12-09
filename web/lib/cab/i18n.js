@@ -115,7 +115,7 @@ const dict = {
   },
 };
 
-const langNow = () => document.documentElement.lang === 'en' ? 'en' : 'hi';
+const langNow = () => document.documentElement.lang === 'hi' ? 'hi' : 'en';
 export const getLang = langNow;
 export const t = (key) => dict[langNow()][key] ?? dict.en[key] ?? key;
 

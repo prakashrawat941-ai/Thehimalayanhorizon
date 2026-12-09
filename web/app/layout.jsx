@@ -23,7 +23,7 @@ export async function generateMetadata() {
             apple: '/icons/signature-apple-touch-icon.png',
         },
         appleWebApp: { capable: true, title: 'Himalayan Horizon', statusBarStyle: 'default' },
-        openGraph: { type: 'website', siteName: 'The Himalayan Horizon', title: brand, description, images: ['/img/brand/og-image.jpg'], locale: 'hi_IN', alternateLocale: 'en_IN' },
+        openGraph: { type: 'website', siteName: 'The Himalayan Horizon', title: brand, description, images: ['/img/brand/og-image.jpg'], locale: 'en_IN', alternateLocale: 'hi_IN' },
         twitter: { card: 'summary_large_image', images: ['/img/brand/og-image.jpg'] },
     };
 }

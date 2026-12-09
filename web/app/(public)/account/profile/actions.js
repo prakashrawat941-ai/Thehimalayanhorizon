@@ -15,7 +15,7 @@ export async function saveProfile(_prev, fd) {
   const phone = String(fd.get('phone') || '').trim();
   const ecName = String(fd.get('emergency_contact_name') || '').trim();
   const ecPhone = String(fd.get('emergency_contact_phone') || '').trim();
-  const lang = fd.get('lang') === 'en' ? 'en' : 'hi';
+  const lang = fd.get('lang') === 'hi' ? 'hi' : 'en';
   if (full_name.length < 2 || full_name.length > 120) return { status: 'error', message: 'name' };
   if (phone && !PHONE_RE.test(phone)) return { status: 'error', message: 'phone' };
   if (ecName.length > 120) return { status: 'error', message: 'ec_name' };
