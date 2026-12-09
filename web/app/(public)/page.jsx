@@ -6,10 +6,11 @@ import { inr, listingSlug } from '@/lib/format';
 import { TrustStrip, SamplePlan, TodayRides } from '@/components/home/Extras';
 import { MonthlyDestinations } from '@/components/home/MonthlyDestinations';
 import { ExploreMap } from '@/components/home/ExploreMap';
-import { buildNetworkPoints, publishedPlaceHref } from '@/lib/home/network.mjs';
+import { buildNetworkPoints } from '@/lib/home/network.mjs';
 import { HomeReviews } from '@/components/home/Reviews';
-import { Stories } from '@/components/home/Stories';
-import { PromoBanner } from '@/components/home/PromoBanner';
+import { HomepageContentProvider, HomepageStoryBar, HomepageCampaigns, HomepageEditorial, HomepageContacts } from '@/components/home/HomepageContent';
+import { readHomepage } from '@/lib/cms/server';
+import '@/app/home-cms.css';
 import { WhatsAppButton } from '@/components/home/WhatsAppButton';
 import { monthlyRecommendations } from '@/lib/home/season';
 import { getTodayRides } from '@/lib/home/rides';
@@ -56,7 +57,7 @@ function Feature({ icon, title, sub }) {
 export default async function Home() {
     const tr = await getT();
     const { t, pick, L, lang } = tr;
-    const [sections, session] = await Promise.all([getHomeSections(), getSession()]);
+    const [sections, session, homepageContent] = await Promise.all([getHomeSections(), getSession(), readHomepage()]);
     const signedIn = !!session.user;
     const hiddenHome = sections.find((s) => s.kind === 'destinations')?.data?.hidden_location_ids || [];
     // Homepage extras: live, real data only; each block shows a clear empty state.
@@ -80,35 +81,6 @@ export default async function Home() {
         go_stays: L('Search stays', 'होमस्टे खोजें'), go_cab: L('Find rides', 'राइड खोजें'), go_plan: L('Plan my trip', 'मेरा ट्रिप प्लान करें'),
         err_route: L('Choose where you start and where you are going.', 'कहाँ से और कहाँ तक, दोनों चुनें।'),
     };
-    const placeHref = (slug) => publishedPlaceHref(locations, slug);
-    const storyItems = [
-        { id: 'munsiyari', photo: 'munsiyari', label: 'Munsiyari', tag: L('Destination', 'जगह'), title: L('Wake up to Panchachuli.', 'पंचाचूली के सामने सुबह।'),
-            text: L('Snow peaks, village trails and homestays at the edge of Kumaon.', 'बर्फ़ीली चोटियाँ, गाँव की पगडंडियाँ और कुमाऊँ के छोर पर होमस्टे।'), cta: L('Explore Munsiyari', 'मुनस्यारी देखें'), href: placeHref('munsiyari') },
-        { id: 'village', photo: 'village', label: L('Homestays', 'होमस्टे'), tag: L('Stay local', 'स्थानीय ठहराव'), title: L('Stay with pahadi families.', 'पहाड़ी परिवारों के साथ ठहरें।'),
-            text: L('Home-cooked food and real village life. Your booking request goes to the host, who confirms it.', 'घर का खाना और असली गाँव की ज़िंदगी। आपका बुकिंग अनुरोध होस्ट के पास जाता है, वही पक्का करते हैं।'), cta: L('Find a homestay', 'होमस्टे खोजें'), href: '/homestays' },
-        { id: 'cab', photo: 'kumaon', label: L('Instant Cab', 'इंस्टेंट कैब'), tag: L('Ride', 'राइड'), title: L('A seat on every mountain road.', 'हर पहाड़ी सड़क पर एक सीट।'),
-            text: L('Drivers publish rides with route, vehicle and seats. Pick your exact seat and pay your share to the driver.', 'ड्राइवर रूट, गाड़ी और सीटों के साथ राइड डालते हैं। अपनी सीट चुनें और अपना हिस्सा ड्राइवर को दें।'), cta: L('Find a ride', 'राइड खोजें'), href: '/cab' },
-        { id: 'almora', photo: 'almora', label: 'Almora', tag: L('Culture', 'संस्कृति'), title: L('Old lanes of Almora.', 'अल्मोड़ा की पुरानी गलियाँ।'),
-            text: L('Temples, bazaars and Kumaoni heritage on foot.', 'मंदिर, बाज़ार और कुमाऊँनी विरासत, पैदल।'), cta: L('Explore Almora', 'अल्मोड़ा देखें'), href: placeHref('almora') },
-        { id: 'food', photo: 'thali', label: L('Pahadi food', 'पहाड़ी खाना'), tag: L('Taste', 'स्वाद'), title: L('Mandua roti, bhatt and local greens.', 'मंडुए की रोटी, भट्ट और पहाड़ी साग।'),
-            text: L('Eat what village kitchens cook every day.', 'वही खाइए जो गाँव की रसोई रोज़ बनाती है।'), cta: L('See village tours', 'गाँव की सैर देखें'), href: '/village-tours' },
-        { id: 'work', photo: 'workBalcony', label: L('Workation', 'वर्केशन'), tag: L('Work', 'काम'), title: L('Your desk, with a view.', 'आपकी डेस्क, नज़ारे के साथ।'),
-            text: L('Mountain workspaces with internet, power backup and quiet rooms.', 'इंटरनेट, पावर बैकअप और शांत कमरों वाले पहाड़ी वर्कस्पेस।'), cta: L('Find a workspace', 'वर्कस्पेस खोजें'), href: '/workspaces' },
-        { id: 'aipan', photo: 'aipan', label: L('Aipan art', 'ऐपण'), tag: L('Craft', 'कला'), title: L('Kumaon’s red-and-white folk art.', 'कुमाऊँ की लाल-सफ़ेद लोक कला।'),
-            text: L('Meet the artists on a village walk.', 'गाँव की सैर में कलाकारों से मिलिए।'), cta: L('See village tours', 'गाँव की सैर देखें'), href: '/village-tours' },
-        { id: 'jageshwar', photo: 'jageshwar', label: 'Jageshwar', tag: L('Temples', 'मंदिर'), title: L('Stone temples in a deodar forest.', 'देवदार के जंगल में पत्थर के मंदिर।'),
-            text: L('One of Kumaon’s oldest temple towns.', 'कुमाऊँ के सबसे पुराने मंदिर-नगरों में से एक।'), cta: L('Explore Jageshwar', 'जागेश्वर देखें'), href: placeHref('jageshwar') },
-        { id: 'partner', photo: 'walk', label: L('Partners', 'पार्टनर'), tag: L('Join us', 'जुड़िए'), title: L('Host travellers with us.', 'हमारे साथ यात्रियों की मेज़बानी करें।'),
-            text: L('Homestays, village tours and workspaces can apply. Our team reviews every listing.', 'होमस्टे, गाँव की सैर और वर्कस्पेस आवेदन कर सकते हैं। हमारी टीम हर लिस्टिंग जाँचती है।'), cta: L('Become a partner', 'पार्टनर बनें'), href: '/partner/join' },
-    ];
-    const bannerSlides = [
-        { id: 'cab', tone: 'blue', photo: 'hero', tag: L('Instant Cab', 'इंस्टेंट कैब'), title: L('Shared seats on mountain roads.', 'पहाड़ी सड़कों पर शेयर्ड सीटें।'),
-            text: L('Local drivers publish rides. Book only the seats you need.', 'स्थानीय ड्राइवर राइड डालते हैं। सिर्फ़ उतनी सीटें बुक करें जितनी चाहिए।'), cta: L('Find a ride', 'राइड खोजें'), href: '/cab' },
-        { id: 'stays', tone: 'pine', photo: 'village', tag: L('Village homestays', 'गाँव के होमस्टे'), title: L('Stay where the hills feel like home.', 'जहाँ पहाड़ घर जैसे लगें, वहाँ ठहरें।'),
-            text: L('Every host is checked by our team. Send a request — the host confirms.', 'हर होस्ट हमारी टीम जाँचती है। अनुरोध भेजें — होस्ट पक्का करते हैं।'), cta: L('Explore homestays', 'होमस्टे देखें'), href: '/homestays' },
-        { id: 'partner', tone: 'night', photo: 'walk', tag: L('Partner with us', 'हमसे जुड़ें'), title: L('Run a homestay, tour or workspace?', 'होमस्टे, टूर या वर्कस्पेस चलाते हैं?'),
-            text: L('Join The Himalayan Horizon network and reach travellers looking for real village stays.', 'द हिमालयन होराइज़न से जुड़िए और असली गाँव में ठहरना चाहने वाले यात्रियों तक पहुँचिए।'), cta: L('Become a partner', 'पार्टनर बनें'), href: '/partner/join' },
-    ];
     const blocks = {
         hero: (s) => (<div key={s.id}>
         <section className="rf-hero">
@@ -126,9 +98,8 @@ export default async function Home() {
         <div className="wrap" id="travel-search"><HomeSearch lang={lang} labels={searchLabels(tr)} text={searchText}/></div>
         {!cmsExtras ? <TrustStrip L={L}/> : null}
         <Services tr={tr}/>
-        <Stories items={storyItems.map((x) => ({ ...x, photo: notePhoto(x.photo) }))} lang={lang}
-          labels={{ title: L('Stories', 'स्टोरी'), open: L('Open story', 'स्टोरी खोलें'), close: L('Close story', 'स्टोरी बंद करें'), prev: L('Previous story', 'पिछली स्टोरी'), next: L('Next story', 'अगली स्टोरी'), brand: 'The Himalayan Horizon' }}/>
-        <PromoBanner slides={bannerSlides.map((x) => ({ ...x, photo: notePhoto(x.photo) }))} lang={lang} labels={{ title: L('Highlights', 'ख़ास'), show: L('Show slide', 'स्लाइड दिखाएँ') }}/>
+        <HomepageCampaigns lang={lang}/>
+        <HomepageEditorial/>
         <section id="travel-packages" className="wrap rf-sec gp-home-packages" aria-labelledby="travel-packages-title">
           <div className="rf-head">
             <div><p className="eyebrow">{L('PLAN LESS, EXPLORE MORE', 'कम प्लानिंग, ज़्यादा सफ़र')}</p><h2 id="travel-packages-title">{L('Uttarakhand Travel Packages', 'उत्तराखंड यात्रा पैकेज')}</h2><p className="muted">{L('Start with a curated itinerary and make it your own.', 'तैयार यात्रा प्लान चुनें और उसे अपने हिसाब से बदलें।')}</p></div>
@@ -243,6 +214,7 @@ export default async function Home() {
         map: (s) => (<section className="wrap rf-sec gp-network" key={s.id} id="our-network">
         <Head eyebrow={L('Our network', 'हमारा नेटवर्क')} title={L('Explore our network on the map', 'नक्शे पर हमारा नेटवर्क देखें')} note={L('Published travel services, approved offices and verified partner areas. Select a pin for details.', 'प्रकाशित यात्रा सेवाएँ, स्वीकृत कार्यालय और सत्यापित पार्टनर क्षेत्र। जानकारी के लिए पिन चुनें।')}/>
         <ExploreMap points={mapPoints} directoryError={directory.error} lang={lang}/>
+        <HomepageContacts/>
       </section>),
         sample_plan: (s) => <SamplePlan key={s.id} it={itineraries[0] || null} L={L} pick={pick} lang={lang} eyebrow={sTitle(s)} note={sSub(s)}/>,
         today_rides: (s) => <TodayRides key={s.id} rides={rides} L={L} lang={lang} pick={pick} inr={inr} title={sTitle(s)} note={sSub(s)}/>,
@@ -252,7 +224,7 @@ export default async function Home() {
     const contact = settings.contact || {};
     const hasHero = sections.some((s) => s.kind === 'hero');
     ['thali', 'aipan', 'doli', 'bells', 'aipanPlate', 'walk', 'spring', 'summer', 'monsoon', 'autumn', 'winter', 'kumaon'].forEach(notePhoto);
-    return (<div className="home rf-home gp-home">
+    return (<HomepageContentProvider initial={homepageContent.rows}><div className="home rf-home gp-home"><HomepageStoryBar lang={lang}/>
       <style>{`
         .gp-home .gp-home-byline{margin:0 0 12px;color:#fff;font-weight:650;font-size:clamp(1rem,2.5vw,1.25rem)}
         .gp-home .rf-hero h1{font-size:clamp(2.6rem,10vw,6.2rem)}
@@ -283,7 +255,7 @@ export default async function Home() {
       <PhotoCredits names={[...used]} L={L}/>
       <WhatsAppButton number={contact.whatsapp} labels={{ button: 'WhatsApp', title: L('Chat with us', 'हमसे बात करें'), sub: L('Opens WhatsApp with a message ready.', 'WhatsApp में तैयार मैसेज के साथ खुलेगा।') }}
         messages={[L('Hi! I want to plan a trip.', 'नमस्ते! मुझे ट्रिप प्लान करनी है।'), L('Hi! I want to book a homestay.', 'नमस्ते! मुझे होमस्टे बुक करना है।'), L('Hi! I need help with a cab booking.', 'नमस्ते! कैब बुकिंग में मदद चाहिए।'), L('Hi! I want to list my homestay.', 'नमस्ते! मुझे अपना होमस्टे लिस्ट करना है।')]}/>
-    </div>);
+    </div></HomepageContentProvider>);
 }
 function Services({ tr }) {
     const { L } = tr;

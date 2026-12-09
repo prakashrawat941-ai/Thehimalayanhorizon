@@ -20,6 +20,7 @@ export function PromoBanner({ slides, labels, lang }) {
     const t = setTimeout(() => setI((n) => (n + 1) % slides.length), STEP_MS);
     return () => clearTimeout(t);
   }, [i, paused, slides.length]);
+  useEffect(()=>{if(i>=slides.length)setI(0);},[i,slides.length]);
   if (!slides.length) return null;
   return (
     <section className="wrap pb2" aria-roledescription="carousel" aria-label={labels.title}
@@ -34,9 +35,9 @@ export function PromoBanner({ slides, labels, lang }) {
                 <span className="pb2-tag">{s.tag}</span>
                 <h2>{s.title}</h2>
                 <p>{s.text}</p>
-                <Link className="btn btn-light" href={s.href}>{s.cta}</Link>
+                {s.href?<Link className="btn btn-light" href={s.href}>{s.cta}</Link>:null}
               </div>
-              <div className="pb2-img"><Photo name={s.photo} lang={lang} alt="" sizes="(min-width: 900px) 600px, 100vw" /></div>
+              <div className="pb2-img">{s.mediaUrl?<img src={s.mediaUrl} alt={s.alt||''}/>:<Photo name={s.photo} lang={lang} alt="" sizes="(min-width: 900px) 600px, 100vw" />}</div>
             </div>
           ))}
         </div>

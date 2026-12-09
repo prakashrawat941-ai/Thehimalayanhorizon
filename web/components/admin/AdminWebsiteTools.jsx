@@ -1,6 +1,7 @@
 import Link from 'next/link';
 export function AdminWebsiteTools({L}){
  const tools=[
+ ...[['gallery','Media & Gallery'],['banner','Banners & Ads'],['story','Stories'],['update','Updates & Announcements'],['feature','Feature Highlights'],['location','Location & Contact']].map(([kind,label])=>['/admin/content/'+kind,label,'Create, edit, preview and publish homepage content.']),
  ['/admin/cms?t=locations&new=1',L('Onboard new location','नई जगह जोड़ें'),L('Find existing places, write details, save a draft, then publish.','जगह खोजें, जानकारी लिखें, ड्राफ़्ट सेव करें और प्रकाशित करें।')],
  ['/admin/cms?t=locations',L('Locations & monthly suggestions','स्थान और मासिक सुझाव'),L('Edit coordinates, seasons, photos, featured status and publication.','निर्देशांक, मौसम, फ़ोटो और प्रकाशन बदलें।')],
  ['/admin/cms?t=themes',L('Travel themes & experiences','यात्रा थीम'),L('Create and publish destination categories.','यात्रा श्रेणियाँ बनाएं और प्रकाशित करें।')],

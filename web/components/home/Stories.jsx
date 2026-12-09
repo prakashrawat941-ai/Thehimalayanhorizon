@@ -14,6 +14,7 @@ const STEP_MS = 5000;
  */
 export function Stories({ items, labels, lang }) {
   const [open, setOpen] = useState(-1);
+  useEffect(()=>{if(open>=items.length)setOpen(-1);},[open,items.length]);
   const [seen, setSeen] = useState({});
   const [still, setStill] = useState(false);
   const closeBtn = useRef(null);
@@ -44,9 +45,9 @@ export function Stories({ items, labels, lang }) {
       else if (e.key === 'ArrowLeft') go(open - 1);
     };
     window.addEventListener('keydown', onKey);
-    const timer = still ? null : setTimeout(() => go(open + 1), STEP_MS);
+    const timer = still || items[open]?.mediaType==='video' ? null : setTimeout(() => go(open + 1), STEP_MS);
     return () => { window.removeEventListener('keydown', onKey); if (timer) clearTimeout(timer); };
-  }, [open, go, still]);
+  }, [open, go, still, items]);
 
   // Focus moves into the dialog and back to the circle that opened it.
   useEffect(() => {
@@ -62,7 +63,7 @@ export function Stories({ items, labels, lang }) {
         {items.map((s, i) => (
           <button key={s.id} type="button" className={seen[s.id] ? 'st2-dot seen' : 'st2-dot'} aria-label={`${labels.open}: ${s.label}`}
             onClick={(e) => { opener.current = e.currentTarget; go(i); }}>
-            <span className="st2-ring"><Photo name={s.photo} lang={lang} alt="" sizes="80px" /></span>
+            <span className="st2-ring">{s.mediaUrl?s.mediaType==='video'?<video src={s.mediaUrl} muted preload="metadata" aria-label={s.alt||s.label}/>:<img src={s.mediaUrl} alt={s.alt||''}/>:<Photo name={s.photo} lang={lang} alt="" sizes="80px" />}</span>
             <span className="st2-label">{s.label}</span>
           </button>
         ))}
@@ -71,7 +72,7 @@ export function Stories({ items, labels, lang }) {
       {cur ? (
         <div className="st2-back" role="dialog" aria-modal="true" aria-label={`${labels.title}: ${cur.label}`} onClick={(e) => { if (e.target === e.currentTarget) setOpen(-1); }}>
           <div className="st2-card">
-            <Photo name={cur.photo} lang={lang} alt="" className="st2-img" sizes="420px" />
+            {cur.mediaUrl?cur.mediaType==='video'?<video key={cur.id} src={cur.mediaUrl} className="st2-img" controls autoPlay muted playsInline onEnded={()=>go(open+1)}/>:<img src={cur.mediaUrl} alt={cur.alt||''} className="st2-img"/>:<Photo name={cur.photo} lang={lang} alt="" className="st2-img" sizes="420px" />}
             <div className="st2-bars" aria-hidden="true">
               {items.map((s, i) => <span key={s.id}><i className={i < open ? 'done' : i === open ? (still ? 'done' : 'run') : ''} /></span>)}
             </div>
@@ -89,7 +90,7 @@ export function Stories({ items, labels, lang }) {
               {cur.tag ? <span className="st2-tag">{cur.tag}</span> : null}
               <h3>{cur.title}</h3>
               <p>{cur.text}</p>
-              <Link className="btn btn-light st2-cta" href={cur.href} onClick={() => setOpen(-1)}>{cur.cta}</Link>
+              {cur.href?<Link className="btn btn-light st2-cta" href={cur.href} onClick={() => setOpen(-1)}>{cur.cta}</Link>:null}
             </div>
           </div>
         </div>

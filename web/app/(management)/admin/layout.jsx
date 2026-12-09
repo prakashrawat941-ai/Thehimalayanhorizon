@@ -30,6 +30,7 @@ export default async function AdminLayout({ children }) {
     { href: '/admin/payouts', icon: 'layers', label: L('Payouts', 'पेआउट'), count: payouts },
     { href: '/admin/tickets', icon: 'support', label: L('Support tickets', 'सहायता टिकट'), count: tickets },
     { href: '/admin/website', icon: 'globe', label: L('Website control', 'वेबसाइट नियंत्रण') },
+    ...[['gallery','Media & Gallery','doc'],['banner','Banners & Ads','globe'],['story','Stories','doc'],['update','Updates','mail'],['feature','Features','layers'],['location','Location & Contact','map']].map(([kind,label,icon])=>({href:'/admin/content/'+kind,label,icon})),
     { href: '/admin/cms', icon: 'doc', label: L('Content (CMS)', 'कंटेंट (CMS)') },
     { href: '/admin/settings', icon: 'shield', label: L('Settings & pages', 'सेटिंग और पेज') },
     { href: '/admin/reviews', icon: 'star', label: L('Reviews', 'रिव्यू'), count: reviews },
