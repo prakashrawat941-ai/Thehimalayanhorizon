@@ -1,6 +1,6 @@
 {
   "name": "the-himalayan-horizon-web",
-  "version": "19.0.0",
+  "version": "19.0.1",
   "private": true,
   "description": "The Himalayan Horizon travel website and installable PWA",
   "scripts": {
