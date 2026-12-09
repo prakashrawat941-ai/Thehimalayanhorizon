@@ -3,14 +3,13 @@ import { getT } from '@/lib/i18n/server';
 import { getSession } from '@/lib/auth';
 import { getHomeSections, getItineraries, getListings, getLocations, getRecentReviews, getSettings, getThemes } from '@/lib/data';
 import { inr, listingSlug } from '@/lib/format';
-import { TrustStrip, SeasonNow, SamplePlan, TodayRides } from '@/components/home/Extras';
+import { TrustStrip, SeasonNow, SamplePlan } from '@/components/home/Extras';
 import { ExploreMap } from '@/components/home/ExploreMap';
 import { WhatsAppButton } from '@/components/home/WhatsAppButton';
 import { Stories } from '@/components/home/Stories';
 import { PromoBanner } from '@/components/home/PromoBanner';
 import { HomeReviews } from '@/components/home/Reviews';
 import { istMonth, seasonOf, goodIn } from '@/lib/home/season';
-import { getTodayRides } from '@/lib/home/rides';
 import { Icon } from '@/components/Icon';
 import { Cover } from '@/components/Cover';
 import { Photo } from '@/components/Photo';
@@ -56,7 +55,7 @@ export default async function Home() {
     const [sections, session] = await Promise.all([getHomeSections(), getSession()]);
     const signedIn = !!session.user;
     // Homepage extras: live, real data only; each block shows a clear empty state.
-    const [locations, stays, itineraries, rides, settings, reviews] = await Promise.all([getLocations(), getListings('homestay'), getItineraries(), getTodayRides(), getSettings(), getRecentReviews()]);
+    const [locations, stays, itineraries, settings, reviews] = await Promise.all([getLocations(), getListings('homestay'), getItineraries(), getSettings(), getRecentReviews()]);
     const month = istMonth();
     const season = seasonOf(month);
     const seasonPlaces = locations.filter((l) => l.kind !== 'transport_hub' && goodIn(l.best_season, month)).slice(0, 6);
@@ -224,12 +223,6 @@ export default async function Home() {
           <div className="rf-cab-seats" aria-hidden="true"><i/><i className="gap"/><i className="drv"/><i className="sel"/><i/><i className="sel"/><i/><i className="gap"/><i/></div>
         </div>
       </section>),
-        partner_cta: (s) => (<section className="wrap rf-sec" key={s.id}>
-        <div className="rf-partner">
-          <div><h2>{sTitle(s)}</h2>{sSub(s) ? <p>{sSub(s)}</p> : null}</div>
-          <Link className="btn btn-lg" href={href(s.cta_url, '/partner/join')}>{cta(s, t('become_partner'))}</Link>
-        </div>
-      </section>),
         text: (s) => (<section className="wrap rf-sec" key={s.id}>
         <Head title={sTitle(s)}/>
         <p className="prose">{sSub(s)}</p>
@@ -255,7 +248,6 @@ export default async function Home() {
             view: L('View', 'देखें'), plan: L('Plan a trip here', 'यहाँ का ट्रिप प्लान करें'), map: L('Map of places', 'जगहों का नक्शा'), filter: L('Filter the map', 'नक्शा फ़िल्टर करें'), tap: L('Tap another pin to see it here.', 'दूसरी जगह देखने के लिए पिन पर टैप करें।'), alsoHere: L('Also here:', 'यहाँ और भी:') }}/>
       </section>) : null),
         sample_plan: (s) => <SamplePlan key={s.id} it={itineraries[0] || null} L={L} pick={pick} lang={lang} eyebrow={sTitle(s)} note={sSub(s)}/>,
-        today_rides: (s) => <TodayRides key={s.id} rides={rides} L={L} lang={lang} pick={pick} inr={inr} title={sTitle(s)} note={sSub(s)}/>,
     };
     if (cmsExtras) Object.assign(blocks, extraBlocks);
     const rendered = await Promise.all(sections.map(async (s) => (blocks[s.kind] ? blocks[s.kind](s) : null)));
@@ -265,7 +257,7 @@ export default async function Home() {
     return (<div className="home rf-home">
       {!hasHero ? blocks.hero({ id: 'fallback-hero', title: '', title_hi: '' }) : null}
       {rendered}
-      {!cmsExtras ? ['season', 'map', 'sample_plan', 'today_rides'].map((k) => extraBlocks[k]({ id: `fixed-${k}`, kind: k })) : null}
+      {!cmsExtras ? ['season', 'map', 'sample_plan'].map((k) => extraBlocks[k]({ id: `fixed-${k}`, kind: k })) : null}
       <Culture tr={tr}/>
       <WhyUs tr={tr}/>
       <Seasons tr={tr}/>
